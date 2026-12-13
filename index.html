@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omnibus Act</title>
+<meta name="claude:search" content="An interactive simulator for a Twilight Imperium 4 Agenda phase variant where players stack their own agenda cards onto a Legislation Board, building omnibus bills with a FOR side and an AGAINST side before voting. Play it hot-seat with humans and bots, or run batch simulations comparing the variant against standard agenda rules. Dark space-console look with blue FOR and orange AGAINST pockets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f1,#0b1416);--ink:light-dark(#10201f,#e4eeec);--mute:light-dark(#4f6265,#93a7a9);--panel:light-dark(#ffffff,#132124);--line:light-dark(#cfdada,#25393c);--card:light-dark(#fbfaf7,#1a2b2e);--for:light-dark(#257de0,#338ced);--ag:light-dark(#f47230,#e76624);--acc:light-dark(#0a7f78,#3cc8bb);--hero:#0b1416;--heroink:#e4eeec;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--std:light-dark(#8d999c,#6f8084)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",Saira,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:inherit;font-size:16px;min-height:40px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 8px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--hero);color:var(--heroink);background-image:radial-gradient(circle at 82% 30%,#1c3a40 0,transparent 42%),radial-gradient(circle at 12% 120%,#123034 0,transparent 50%)}
+header .wrap{padding-top:28px;padding-bottom:0}
+header h1{font-size:clamp(36px,6vw,52px);letter-spacing:.5px}
+header p{margin:6px 0 18px;color:#a9bcbe;max-width:62ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0e0;border:0;border-radius:8px 8px 0 0;padding:0 18px}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
+</style>
+<header><div class="wrap">
+<h1>Omnibus Act</h1>
+<p>A Legislation Board variant for the Twilight Imperium 4 Agenda phase. Every player stacks one of their agenda cards onto a bill, then the galaxy votes on the whole package.</p>
+<nav><button data-a="tab" data-v="play" class="on">Play</button><button data-a="tab" data-v="batch">Batch simulation</button><button data-a="tab" data-v="rules">Rules &amp; model</button></nav>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding-block:20px}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{font-size:24px;margin-bottom:10px}.panel h3{font-size:19px;margin:14px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:12px;margin-bottom:16px;border-radius:14px;padding:12px;background:light-dark(#dfe7e6,#0f1c1e);border:1px solid var(--line)}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.board h3{font-size:17px;margin:2px 2px 8px}.sf h3{color:var(--for)}.sa h3{color:var(--ag)}.mid h3{color:var(--acc)}
+.side,.mid{display:flex;flex-direction:column;gap:10px}
+.slot{border:2px dashed var(--line);border-radius:10px;min-height:92px;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:8px}
+.slot.big{min-height:180px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4;position:relative}
+.card.F{border-left:5px solid var(--for)}.card.A{border-left:5px solid var(--ag)}.card.C{border:2px solid var(--acc)}
+.card.pick{cursor:pointer}.card.on{outline:3px solid var(--acc)}
+.ch{display:flex;flex-direction:column;margin-bottom:6px}.cn{font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:18px;line-height:1.1}.ct{font-size:13px;color:var(--mute)}
+.half{padding:4px 0}.half b{display:inline-block;min-width:64px;font-size:13px}.half.f b{color:var(--for)}.half.a b{color:var(--ag)}
+.mask{margin:4px -12px -10px;padding:10px 12px;border-radius:0 0 9px 9px;font-size:13px;color:var(--mute);background:repeating-linear-gradient(135deg,light-dark(#e3e8e8,#20302f) 0 8px,light-dark(#d4dbdb,#283a3a) 8px 16px)}
+.mask.top{margin:-4px -12px 4px;border-radius:0}
+.eh{font-size:13px;font-weight:600;color:var(--acc)}
+.cf{margin-top:8px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}
+.cf b{color:var(--ink)}
+.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0}
+.read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.read{grid-template-columns:minmax(0,1fr)}}
+.read>div{border-radius:10px;padding:12px;border:1px solid var(--line)}
+.read .rf{border-top:5px solid var(--for)}.read .ra{border-top:5px solid var(--ag)}
+.read ol{margin:6px 0 0;padding-left:20px;font-size:14px}.read li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-weight:600;color:var(--mute);font-size:13px}
+td input[type=number]{width:64px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.tag.spk{border-color:var(--acc);color:var(--acc)}
+.vs button{min-height:36px;padding:0 10px;font-size:14px}.vs button.onF{background:var(--for);color:#fff;border-color:var(--for)}.vs button.onA{background:var(--ag);color:#fff;border-color:var(--ag)}.vs button.on0{background:var(--ink);color:var(--bg)}
+.tot{display:flex;gap:16px;flex-wrap:wrap;font-size:18px;margin:12px 0;font-weight:600}.tot .f{color:var(--for)}.tot .a{color:var(--ag)}
+.pos{color:light-dark(#0b7a3b,#4fd08a)}.neg{color:light-dark(#b8361d,#ff8a6a)}
+.act{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+.act ul{margin:4px 0 8px;padding-left:18px}
+.log{font-size:13px;max-height:320px;overflow:auto;padding-left:18px;margin:0}.log li{margin-bottom:4px}
+.banner{background:light-dark(#e3f3f1,#123033);border:1px solid var(--acc);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.stack thead{}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<main class="wrap">
+<section id="play"><div class="grid"><div id="main"></div><aside id="side"></aside></div></section>
+
+<style>
+#batch{padding-block:20px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;min-height:44px}
+.chk input{width:20px;height:20px;min-height:0}
+.find{font-family:"Saira Condensed",sans-serif;font-size:clamp(24px,3.4vw,34px);line-height:1.12;margin:18px 0 6px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:16px 0}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar .t{height:18px;border-radius:0 4px 4px 0;background:var(--std)}
+.bar .tr{background:transparent}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:8px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;height:180px;margin-top:10px;border-bottom:1px solid var(--line)}
+.hist>div{display:flex;gap:2px;align-items:flex-end;height:100%}
+.hist span{flex:1;border-radius:4px 4px 0 0;min-height:1px}
+.hl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;display:none;z-index:9;max-width:260px}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}.prog div{height:100%;background:var(--acc);width:0}
+</style>
+<section id="batch" hidden>
+<div class="panel">
+<h2>Batch simulation</h2>
+<p class="mute" style="margin-top:0">Bots play every seat. Each simulated game runs several Agenda phases twice from the same starting galaxy, once under standard rules and once under each Omnibus variant, then compares the outcomes. The player count and resolution-order rule come from the Play tab's setup.</p>
+<div class="ctl">
+<label>Games<input id="bG" type="number" min="10" max="5000" value="300"></label>
+<label>Agenda phases per game<input id="bP" type="number" min="1" max="8" value="3"></label>
+<label>Random seed<input id="bS" type="number" value="42"></label>
+<label class="chk"><input id="bAll" type="checkbox" checked> Compare all three Elect rules</label>
+<label class="chk"><input id="bMy" type="checkbox"> Use my player models</label>
+<button class="pri" data-a="run">Run simulation</button>
+</div>
+<div class="prog"><div id="bProg"></div></div>
+<p id="bInfo" class="small mute"></p>
+</div>
+<div id="bOut"></div>
+</section>
+
+<style>
+#rules{padding-block:20px}#rules .panel{max-width:860px}#rules p,#rules li{max-width:70ch}#rules h3{margin-top:20px}
+</style>
+<section id="rules" hidden><div class="panel" id="rulesBody"></div></section>
+</main>
+<div id="tip"></div>
+
+<script id="engine">
+{
+const R={rand:Math.random};
+const rnd=()=>R.rand(), ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const SC=['Leadership','Diplomacy','Politics','Construction','Trade','Warfare','Technology','Imperial'];
+const ELK={player:'Player',planet:'Planet',law:'Law',secret:'Scored Secret Objective',sc:'Strategy Card'};
+const self=(p,X,a,b)=>p.i===X.tgt?a:b;
+const minVP=X=>Math.min(...X.P.map(q=>q.vp)), maxVP=X=>Math.max(...X.P.map(q=>q.vp));
+
+/* Card texts are short paraphrases of the PoK-era agenda deck. u() = rough value to a player in VP-equivalents. */
+const CARDS=[
+{n:'Anti-Intellectual Revolution',ty:'L',tg:'',
+ f:{t:'After a player researches a technology, they must destroy 1 of their non-fighter ships.',u:(p,X)=>-.25*X.r(p,'tech')},
+ a:{t:'At the start of the next strategy phase, each player exhausts 1 planet for each technology they own.',u:(p,X)=>-.15*X.r(p,'tech')}},
+{n:'Conventions of War',ty:'L',tg:'cards',
+ f:{t:'Players cannot use BOMBARDMENT against units on cultural planets.',u:(p,X)=>.05-.08*X.r(p,'dreads')},
+ a:{t:'Each player that voted "Against" discards all of their action cards.',v:'A',u:p=>-.1*p.ac,px:p=>{p.ac=0}}},
+{n:'Enforced Travel Ban',ty:'L',tg:'',
+ f:{t:'Alpha and beta wormholes have no effect during movement.',u:(p,X)=>.04-.08*X.r(p,'fleet')},
+ a:{t:'Destroy each PDS in or adjacent to a system that contains a wormhole.',u:p=>-.05*p.pds,px:p=>{p.pds=Math.max(0,p.pds-1)}}},
+{n:'Executive Sanctions',ty:'L',tg:'cards',
+ f:{t:'Each player can have a maximum of 3 action cards in their hand.',u:p=>-.03-.06*Math.max(0,p.ac-3),px:p=>{p.ac=Math.min(p.ac,3)}},
+ a:{t:'Each player discards 1 random action card from their hand.',u:p=>p.ac>0?-.08:0,px:p=>{p.ac=Math.max(0,p.ac-1)}}},
+{n:'Fleet Regulations',ty:'L',tg:'tokens',
+ f:{t:'Each player cannot have more than 4 command tokens in their fleet pool.',u:(p,X)=>.05-.15*X.r(p,'fleet')},
+ a:{t:'Each player places 1 command token from their reinforcements in their fleet pool.',u:(p,X)=>.08*X.r(p,'fleet')}},
+{n:'Homeland Defense Act',ty:'L',tg:'',
+ f:{t:'Each player can have any number of PDS units on planets they control.',u:p=>.03*p.pds},
+ a:{t:'Each player destroys 1 of their PDS units.',u:p=>p.pds?-.07:0,px:p=>{p.pds=Math.max(0,p.pds-1)}}},
+{n:'Publicize Weapon Schematics',ty:'L',tg:'cards',
+ f:{t:'If any player owns a war sun technology, all players may ignore war sun prerequisites. All war suns lose SUSTAIN DAMAGE.',u:(p,X)=>.02+.04*(1-X.r(p,'tech'))},
+ a:{t:'Each player that owns a war sun technology discards all of their action cards.',u:p=>p.tech>=9?-.1*p.ac:0,px:p=>{if(p.tech>=9)p.ac=0}}},
+{n:'Regulated Conscription',ty:'L',tg:'',
+ f:{t:'When a player produces units, they produce only 1 fighter or infantry for its cost instead of 2.',u:()=>-.08},
+ a:{t:'No effect.',u:()=>0}},
+{n:'Shared Research',ty:'L',tg:'',
+ f:{t:"Each player's units can move through nebulae.",u:()=>.04},
+ a:{t:'Each player places a command token from their reinforcements in their home system, if able.',u:()=>-.08}},
+{n:'Wormhole Reconstruction',ty:'L',tg:'',
+ f:{t:'All systems that contain an alpha or beta wormhole are adjacent to each other.',u:(p,X)=>.06*X.r(p,'fleet')-.03},
+ a:{t:'Each player places a command token from reinforcements in each system that contains a wormhole and their ships.',u:(p,X)=>-.06*X.r(p,'fleet')}},
+{n:'Articles of War',ty:'L',tg:'tg',
+ f:{t:'All mechs lose their printed abilities except SUSTAIN DAMAGE.',u:(p,X)=>.03-.06*X.r(p,'planets')},
+ a:{t:'Each player that voted "For" gains 3 trade goods.',v:'F',u:()=>.18,px:p=>{p.tg+=3}}},
+{n:'Checks and Balances',ty:'L',tg:'',
+ f:{t:'When a player chooses a strategy card, they must give it to another player who does not have one.',u:(p,X)=>.04*(X.G.vp-p.vp)/2},
+ a:{t:'Each player readies only 3 of their planets at the end of this agenda phase.',u:p=>-.03*Math.max(0,p.planets-3)/3}},
+{n:'Nexus Sovereignty',ty:'L',tg:'',
+ f:{t:'Alpha and beta wormholes in the wormhole nexus have no effect during movement.',u:()=>-.02},
+ a:{t:'Place a gamma wormhole token in the Mecatol Rex system.',u:()=>.02}},
+{n:'Representative Government',ty:'L',tg:'',rep:1,
+ f:{t:'Players cannot exhaust planets to cast votes; each player casts 1 vote on each agenda instead.',u:(p,X)=>.25*(X.G.inf-p.inf)/X.G.inf},
+ a:{t:'At the start of the next strategy phase, each player that voted "Against" exhausts all of their cultural planets.',v:'A',u:()=>-.08}},
+{n:'Classified Document Leaks',ty:'L',tg:'vp',e:{k:'secret',t:'The elected scored secret objective becomes a public objective others can score.',u:(p,X)=>self(p,X,-.25,.2),fx:(st,c)=>{st.P[c.tgt].secrets--}}},
+{n:'Committee Formation',ty:'L',tg:'',e:{k:'player',t:'The owner may discard this law to choose who is elected for an "Elect Player" agenda, without a vote.',u:(p,X)=>self(p,X,.4,-.05)}},
+{n:'Imperial Arbiter',ty:'L',tg:'',e:{k:'player',t:'At the end of the strategy phase, the owner may discard this law to swap 1 of their strategy cards with another player.',u:(p,X)=>self(p,X,.35,-.03)}},
+{n:'Minister of Commerce',ty:'L',tg:'tg',e:{k:'player',t:'After the owner replenishes commodities, they gain 1 trade good for each neighbor.',u:(p,X)=>self(p,X,.6,-.04)}},
+{n:'Minister of Exploration',ty:'L',tg:'tg',e:{k:'player',t:'When the owner gains control of a planet, they gain 1 trade good.',u:(p,X)=>self(p,X,.35,-.03)}},
+{n:'Minister of Industry',ty:'L',tg:'',e:{k:'player',t:'When the owner places a space dock, their units in that system may immediately use PRODUCTION.',u:(p,X)=>self(p,X,.3,-.03)}},
+{n:'Minister of Peace',ty:'L',tg:'',e:{k:'player',t:"After a player activates a system containing another player's units, the owner may discard this law to end that player's turn.",u:(p,X)=>self(p,X,.4,-.04)}},
+{n:'Minister of Policy',ty:'L',tg:'cards',e:{k:'player',t:'At the end of the status phase, the owner draws 1 action card.',u:(p,X)=>self(p,X,.55,-.04)}},
+{n:'Minister of Sciences',ty:'L',tg:'',e:{k:'player',t:'When the owner resolves the Technology primary ability, they do not spend resources to research.',u:(p,X)=>self(p,X,.45,-.04)}},
+{n:'Minister of War',ty:'L',tg:'tokens',e:{k:'player',t:'The owner may discard this law after an action to remove 1 of their command tokens from the board.',u:(p,X)=>self(p,X,.45,-.04)}},
+{n:'Prophecy of Ixth',ty:'L',tg:'',e:{k:'player',t:"The owner applies +1 to their fighters' combat rolls; they discard this law if they produce fewer than 2 fighters.",u:(p,X)=>self(p,X,.3,-.03)}},
+{n:'Political Censure',ty:'L',tg:'vp',e:{k:'player',t:'The elected player gains 1 victory point and cannot play action cards. If this law is discarded, they lose 1 victory point.',u:(p,X)=>self(p,X,.8,-.08),fx:(st,c)=>{st.P[c.tgt].vp++},rm:(st,c)=>{st.P[c.tgt].vp=Math.max(0,st.P[c.tgt].vp-1)}}},
+{n:'Search Warrant',ty:'L',tg:'',e:{k:'player',t:'The elected player draws 2 secret objectives and plays with their secret objectives revealed.',u:(p,X)=>self(p,X,.25,.04)}},
+{n:'Arms Reduction',ty:'D',tg:'tokens',
+ f:{t:'Each player destroys all but 2 of their dreadnoughts and all but 4 of their cruisers.',u:(p,X)=>-.12*Math.max(0,p.dreads-2)-.04*X.r(p,'fleet'),px:p=>{p.dreads=Math.min(2,p.dreads);p.fleet=Math.max(1,p.fleet-1)}},
+ a:{t:'At the start of the next strategy phase, each player exhausts each of their planets that have a technology specialty.',u:()=>-.06}},
+{n:'Economic Equality',ty:'D',tg:'tg',
+ f:{t:'Each player returns all of their trade goods, then gains 5 trade goods.',u:p=>.06*(5-p.tg),px:p=>{p.tg=5}},
+ a:{t:'Each player returns all of their trade goods to the supply.',u:p=>-.06*p.tg,px:p=>{p.tg=0}}},
+{n:'Incentive Program',ty:'D',tg:'',
+ f:{t:'Draw and reveal 1 stage I public objective.',u:(p,X)=>.05+.03*(p.vp-X.G.vp)},
+ a:{t:'Draw and reveal 1 stage II public objective.',u:(p,X)=>.04*(p.vp-X.G.vp)}},
+{n:'Ixthian Artifact',ty:'D',tg:'',
+ f:{t:'The speaker rolls a die. On 6–10, each player researches 2 technologies. On 1–5, units in and around Mecatol Rex are destroyed.',u:(p,X)=>.3-.15*X.r(p,'fleet'),fx:(st,c)=>{const d=ri(1,10);c.note='rolled '+d;st.P.forEach(p=>{if(d>=6)p.tech+=2;else p.fleet=Math.max(1,p.fleet-1)})}},
+ a:{t:'No effect.',u:()=>0}},
+{n:'Mutiny',ty:'D',tg:'vp',
+ f:{t:'Each player that voted "For" gains 1 victory point.',v:'F',u:()=>1,px:p=>{p.vp++}},
+ a:{t:'Each player that voted "For" loses 1 victory point.',v:'F',u:()=>-1,px:p=>{p.vp=Math.max(0,p.vp-1)}}},
+{n:'New Constitution',ty:'D',tg:'laws',
+ f:{t:'Discard all laws in play (here: every Omnibus Act already in play). Each player exhausts the planets in their home system next strategy phase.',u:(p,X)=>-X.st.acts.reduce((s,a)=>s+a.u[p.i],0)-.05,fx:st=>{st.acts.slice().forEach(a=>removeAct(st,a))}},
+ a:{t:'No effect.',u:()=>0}},
+{n:'Seed of an Empire',ty:'D',tg:'vp',
+ f:{t:'The player(s) with the most victory points gain 1 victory point.',u:(p,X)=>p.vp===maxVP(X)?1:0,fx:st=>{const m=Math.max(...st.P.map(q=>q.vp));st.P.forEach(q=>{if(q.vp===m)q.vp++})}},
+ a:{t:'The player(s) with the fewest victory points gain 1 victory point.',u:(p,X)=>p.vp===minVP(X)?1:0,fx:st=>{const m=Math.min(...st.P.map(q=>q.vp));st.P.forEach(q=>{if(q.vp===m)q.vp++})}}},
+{n:'Swords to Plowshares',ty:'D',tg:'tg',
+ f:{t:'Each player destroys half of their infantry on each planet, rounded up, and gains 1 trade good per infantry destroyed.',u:()=>.02,px:p=>{p.tg+=2}},
+ a:{t:'Each player places 1 infantry from their reinforcements on each planet they control.',u:p=>.02*p.planets}},
+{n:'Unconventional Measures',ty:'D',tg:'cards',
+ f:{t:'Each player that voted "For" draws 2 action cards.',v:'F',u:()=>.3,px:p=>{p.ac+=2}},
+ a:{t:'Each player that voted "For" discards all of their action cards.',v:'F',u:p=>-.1*p.ac,px:p=>{p.ac=0}}},
+{n:'Wormhole Research',ty:'D',tg:'tokens',
+ f:{t:'Each player with ships in alpha or beta wormhole systems researches 1 technology; then destroy all ships in those systems.',u:(p,X)=>.25-.12*X.r(p,'fleet'),px:p=>{p.tech++;p.fleet=Math.max(1,p.fleet-1)}},
+ a:{t:'Each player that voted "Against" removes 1 command token from their fleet pool.',v:'A',u:()=>-.08}},
+{n:'Clandestine Operations',ty:'D',tg:'tokens',
+ f:{t:'Each player removes 2 command tokens from their command sheet and returns them to reinforcements.',u:()=>-.12},
+ a:{t:'Each player removes 1 command token from their fleet pool and returns it to reinforcements.',u:(p,X)=>-.08*X.r(p,'fleet')}},
+{n:'Rearmament Agreement',ty:'D',tg:'tokens',
+ f:{t:'Each player places 1 mech from their reinforcements on a planet in their home system.',u:()=>.06},
+ a:{t:'Each player replaces each of their mechs on the board with 1 infantry.',u:(p,X)=>-.05*X.r(p,'planets')}},
+{n:'Archived Secret',ty:'D',tg:'',e:{k:'player',t:'The elected player draws 1 secret objective.',u:(p,X)=>self(p,X,.3,-.02)}},
+{n:'Colonial Redistribution',ty:'D',tg:'',e:{k:'planet',t:'Destroy each unit on the elected non-home planet. The player with the fewest victory points may place 1 infantry there.',u:(p,X)=>p.i===X.tgt?-.4:(p.vp===minVP(X)?.15:0),fx:(st,c)=>{const q=st.P[c.tgt];q.planets=Math.max(1,q.planets-1)}}},
+{n:'Compensated Disarmament',ty:'D',tg:'tg',e:{k:'planet',t:"Destroy each ground force on the elected planet; its controller gains 1 trade good per unit destroyed.",u:(p,X)=>self(p,X,-.12,0),fx:(st,c)=>{st.P[c.tgt].tg+=2}}},
+{n:'Judicial Abolishment',ty:'D',tg:'laws',e:{k:'law',t:'Discard the elected law (here: the elected Omnibus Act, in full).',u:(p,X)=>X.tgt?-X.tgt.u[p.i]:0,fx:(st,c)=>removeAct(st,c.tgt)}},
+{n:'Miscount Disclosed',ty:'D',tg:'laws',e:{k:'law',t:'Vote on the elected law again (here: a keep-or-discard re-vote on the elected Omnibus Act).',u:(p,X)=>X.tgt?-.5*X.tgt.u[p.i]:0,fx:(st,c)=>{const a=c.tgt;let s=0;st.P.forEach(p=>{s+=Math.sign(a.u[p.i])*p.inf});c.note=s<0?'re-vote discarded it':'re-vote kept it';if(s<0)removeAct(st,a)}}},
+{n:'Public Execution',ty:'D',tg:'cards',e:{k:'player',t:'The elected player discards all action cards, loses the speaker token if they hold it, and cannot vote for the rest of this agenda phase.',u:(p,X)=>p.i===X.tgt?-(.15+.05*p.ac):.02,fx:(st,c)=>{const q=st.P[c.tgt];q.ac=0;st.noVote.add(c.tgt);if(st.speaker===c.tgt)st.nextSpeaker=(c.tgt+1)%st.P.length}}},
+{n:'Armed Forces Standardization',ty:'D',tg:'tokens',e:{k:'player',t:'The elected player resets their command tokens to 3 tactic, 3 fleet and 2 strategy.',u:(p,X)=>self(p,X,.15,0)}},
+{n:'Galactic Crisis Pact',ty:'D',tg:'',e:{k:'sc',t:'Each player may perform the secondary ability of the elected strategy card without spending a command token.',u:()=>.05}},
+{n:'Minister of Antiques',ty:'D',tg:'',e:{k:'player',t:'The elected player gains 1 relic.',u:(p,X)=>self(p,X,.5,-.03)}},
+{n:'Research Grant Reallocation',ty:'D',tg:'',e:{k:'player',t:'The elected player gains any 1 technology, then returns 1 fleet-pool token per prerequisite it has.',u:(p,X)=>self(p,X,.4,-.02),fx:(st,c)=>{st.P[c.tgt].tech++}}}
+];
+CARDS.forEach((c,i)=>{c.id=i;if(c.e)c.e.isE=1});
+
+const FACTIONS=['Arborec','Letnev','Saar','Muaat','Hacan','Sol','Creuss','L1Z1X','Mentak','Naalu','Nekro','Sardakk','Jol-Nar','Winnu','Xxcha','Yin','Yssaril','Argent','Empyrean','Mahact','Naaz-Rokha','Nomad','Titans','Cabal'];
+const KEYS=['vp','inf','fleet','tech','planets','tg','ac','dreads','pds','secrets'];
+function randPlayers(n){const f=shuffle(FACTIONS.slice());return Array.from({length:n},(_,i)=>({i,name:f[i],vp:ri(1,7),inf:ri(4,13),fleet:ri(2,9),tech:ri(3,11),planets:ri(4,11),tg:ri(0,7),ac:ri(0,5),dreads:ri(0,4),pds:ri(0,3),secrets:ri(0,2)}))}
+function avgG(P){const G={};KEYS.forEach(k=>G[k]=P.reduce((s,p)=>s+p[k],0)/P.length);return G}
+function newState(P){return{P:P.map((p,i)=>({...p,i})),speaker:0,nextSpeaker:null,acts:[],deck:shuffle(CARDS.slice()),discard:[],actN:0,rem:P.map(p=>p.inf),noVote:new Set(),G:null}}
+function draw(st){if(!st.deck.length){st.deck=shuffle(st.discard);st.discard=[]}return st.deck.pop()}
+function X(st,tgt){const G=st.G||(st.G=avgG(st.P));return{G,P:st.P,st,tgt,r:(p,k)=>p[k]/Math.max(.5,G[k])}}
+function outc(card,pos){if(card.e)return pos==='CA'?null:card.e;return(pos==='CF'||pos==='F')?card.f:card.a}
+function comps(bill,S){const out=[];if(bill.center){const o=outc(bill.center.card,'C'+S);if(o)out.push({card:bill.center.card,o,tgt:bill.center.tgt,by:bill.center.by,pos:'C'})}bill[S].forEach(x=>out.push({card:x.card,o:outc(x.card,S),tgt:x.tgt,by:x.by,pos:S}));return out}
+function cands(k,st){if(k==='law')return st.acts.slice();if(k==='sc')return[1,2,3,4,5,6,7,8];if(k==='secret')return st.P.filter(p=>p.secrets>0).map(p=>p.i);return st.P.map(p=>p.i)}
+function cu(c,p,st,vote){const o=c.o;if(o.v&&o.v!==vote)return 0;if(o.isE){if(c.tgt===undefined){const cs=cands(o.k,st);if(!cs.length)return 0;let s=0;cs.forEach(t=>s+=o.u(p,X(st,t)));return s/cs.length}if(c.tgt===null)return 0}return o.u(p,X(st,c.tgt))}
+function sideU(bill,S,p,st,vote){return comps(bill,S).reduce((s,c)=>s+cu(c,p,st,vote),0)}
+function decide(bill,j,st){const p=st.P[j];const fF=sideU(bill,'F',p,st,'F'),aF=sideU(bill,'A',p,st,'F'),fA=sideU(bill,'F',p,st,'A'),aA=sideU(bill,'A',p,st,'A');const gF=fF-aF,gA=aA-fA;if(Math.max(gF,gA)<.03)return{side:null,stake:0,gF,gA};return gF>=gA?{side:'F',stake:gF,gF,gA}:{side:'A',stake:gA,gF,gA}}
+function repGov(st){return st.acts.some(a=>a.comps.some(c=>c.card.rep&&c.o===c.card.f))}
+function avail(st,j){if(st.noVote.has(j))return 0;if(repGov(st))return 1;return st.rem[j]}
+function spend(st,j,stake,round){const a=avail(st,j);if(!a)return 0;if(repGov(st))return 1;if(round===2)return a;return Math.min(a,Math.max(1,Math.round(a*Math.min(.75,Math.max(.25,stake/.6)))))}
+function pF(bill,st){let F=0,A=0;st.P.forEach(p=>{const d=decide(bill,p.i,st);if(!d.side)return;const w=avail(st,p.i)*Math.min(1,d.stake/.3);if(d.side==='F')F+=w;else A+=w});return 1/(1+Math.exp(-4*(F-A)/(F+A+1)))}
+function botTarget(o,st,j){const cs=cands(o.k,st);if(!cs.length)return null;if(o.k==='sc')return cs[Math.floor(rnd()*8)];let best=null,bs=-1e9;cs.forEach(t=>{let s=o.u(st.P[j],X(st,t));if(o.k!=='law'&&t!==j){const q=st.P[t];s-=.01*o.u(q,X(st,t))*(1+q.vp/5)}if(s>bs){bs=s;best=t}});return best}
+function legalSides(bill,card,rules,k){if(rules.elect==='center'&&card.e)return[];return['F','A'].filter(S=>bill[S].length<k)}
+function namesNow(rules){return rules.elect!=='top'}
+function botPlace(st,bill,j,hand,rules){const k=Math.floor(st.P.length/2);let best=null,bv=-1e9,opts=0;const p=st.P[j];hand.forEach((card,ci)=>{legalSides(bill,card,rules,k).forEach(S=>{opts+=card.e&&namesNow(rules)?Math.max(1,cands(card.e.k,st).length):1;const tgt=card.e&&namesNow(rules)?botTarget(card.e,st,j):undefined;const tb={center:bill.center,F:bill.F.slice(),A:bill.A.slice()};tb[S].push({card,tgt,by:j});const d=decide(tb,j,st);const pf=pF(tb,st);const v=pf*sideU(tb,'F',p,st,d.side)+(1-pf)*sideU(tb,'A',p,st,d.side)+rnd()*.01;if(v>bv){bv=v;best={ci,S,tgt}}})});if(best)best.opts=opts;return best}
+function botCenter(st,j,hand,rules){let best=null,bv=-1;hand.forEach((card,ci)=>{const tgt=card.e&&namesNow(rules)?botTarget(card.e,st,j):undefined;const tb={center:{card,tgt,by:j},F:[],A:[]};const v=decide(tb,j,st).stake+rnd()*.02;if(v>bv){bv=v;best={ci,tgt}}});return best}
+function voteOrder(st){const n=st.P.length;return Array.from({length:n},(_,o)=>(st.speaker+1+o)%n)}
+function botVote(st,bill,j,round){const d=decide(bill,j,st);if(!d.side)return{side:null,n:0};return{side:d.side,n:spend(st,j,d.stake,round)}}
+function castVotes(st,bill,round){const votes=[];voteOrder(st).forEach(j=>{votes[j]=botVote(st,bill,j,round)});return votes}
+function tallyV(votes){let F=0,A=0;votes.forEach(v=>{if(!v)return;if(v.side==='F')F+=v.n;if(v.side==='A')A+=v.n});return{F,A}}
+function topChooser(st,votes,S){let best=null,bn=0;voteOrder(st).forEach(j=>{const v=votes[j];if(v&&v.side===S&&v.n>bn){bn=v.n;best=j}});return best===null?st.speaker:best}
+function botOrder(cs,st,votes){const sp=st.P[st.speaker],vs=votes[st.speaker]?votes[st.speaker].side:null;return cs.slice().sort((a,b)=>cu(a,sp,st,vs)-cu(b,sp,st,vs))}
+function orderSensitive(cs){const m={};let s=false;cs.forEach(c=>{if(c.card.tg){m[c.card.tg]=(m[c.card.tg]||0)+1;if(m[c.card.tg]>1)s=true}});return s}
+function voted(v){return v&&v.n>0?v.side:null}
+function removeAct(st,a){const i=st.acts.indexOf(a);if(i<0)return;st.acts.splice(i,1);a.comps.forEach(c=>{if(c.o.rm)c.o.rm(st,c);st.discard.push(c.card)});st.G=null}
+function isPersist(c){return c.card.ty==='L'&&(c.o===c.card.f||c.o===c.card.e)}
+function enact(st,cs,votes,label){const n=st.P.length,tot=Array(n).fill(0),vp0=st.P.map(p=>p.vp),done=[];let fizz=0;
+ cs.forEach(c=>{const o=c.o;if(o.isE){const bad=c.tgt===null||c.tgt===undefined||(o.k==='law'&&!st.acts.includes(c.tgt))||(o.k==='secret'&&st.P[c.tgt].secrets<1);if(bad){fizz++;c.fizz=1;return}}
+  c.us=st.P.map(p=>cu(c,p,st,voted(votes[p.i])));c.us.forEach((u,i)=>tot[i]+=u);
+  if(o.px)st.P.forEach(p=>{if(!o.v||o.v===voted(votes[p.i]))o.px(p)});
+  if(o.fx)o.fx(st,c);st.G=null;done.push(c)});
+ const per=done.filter(isPersist);let act=null;
+ if(per.length){act={id:++st.actN,name:'Omnibus Act '+st.actN,center:label,comps:per,u:st.P.map((p,i)=>per.reduce((s,c)=>s+c.us[i],0))};st.acts.push(act)}
+ return{tot,done,act,fizz,dvp:st.P.reduce((s,p,i)=>s+Math.abs(p.vp-vp0[i]),0)}}
+function discardBill(st,bill,act){const keep=new Set(act?act.comps.map(c=>c.card):[]);[bill.center].concat(bill.F,bill.A).forEach(x=>{if(x&&!keep.has(x.card))st.discard.push(x.card)})}
+function effLabel(c){return c.card.n+' — '+(c.o===c.card.e?'Elect':c.o===c.card.f?'For':'Against')}
+
+/* stats */
+function newStats(){return{rounds:0,impact:0,spread:0,incons:0,comps:0,laws:0,fa:0,forW:0,ties:0,margin:0,spk:0,spkN:0,dvp:0,fizz:0,place:0,pills:0,eP:0,eSelf:0,eRival:0,osens:0,opts:0,optN:0,hist:[0,0,0,0,0],games:0,endLaws:0,cards:{}}}
+function record(S,o){S.rounds++;const t=o.res.tot;S.impact+=t.reduce((s,u)=>s+Math.abs(u),0);const sp=Math.max(...t)-Math.min(...t);S.spread+=sp;S.hist[sp<.25?0:sp<.5?1:sp<1?2:sp<2?3:4]++;if(sp<.25)S.incons++;S.comps+=o.res.done.length;S.laws+=o.res.act?o.res.act.comps.length:0;S.dvp+=o.res.dvp;S.fizz+=o.res.fizz;
+ if(o.W){S.fa++;if(o.W==='F')S.forW++}if(o.tie)S.ties++;S.margin+=o.margin;if(o.spkSide){S.spkN++;if(o.spkSide===o.W||o.spkSide===true)S.spk++}if(orderSensitive(o.res.done))S.osens++;o.res.done.forEach(c=>{const l=effLabel(c);S.cards[l]=(S.cards[l]||0)+1})}
+
+function resolveBot(st,bill,votes,rules,S){const{F,A}=tallyV(votes);const dsp=decide(bill,st.speaker,st);let W,tie=false;if(F===A){tie=true;W=dsp.side||'F'}else W=F>A?'F':'A';
+ let cs=comps(bill,W);if(rules.elect==='top'){const ch=topChooser(st,votes,W);cs.forEach(c=>{if(c.o.isE&&c.tgt===undefined)c.tgt=botTarget(c.o,st,ch)})}
+ if(rules.order==='speaker')cs=botOrder(cs,st,votes);
+ if(S){[['F',bill.F],['A',bill.A]].forEach(([s,arr])=>arr.forEach(x=>{const v=voted(votes[x.by]);if(v&&v!==s)S.pills++}))}
+ const res=enact(st,cs,votes,bill.center.card.n);discardBill(st,bill,res.act);
+ if(S)record(S,{res,W,tie,margin:(F+A)?Math.abs(F-A)/(F+A):0,spkSide:dsp.side});return{W,F,A,tie,cs,res}}
+
+function omniPhase(st,rules,S){const n=st.P.length,k=Math.floor(n/2);st.rem=st.P.map(p=>p.inf);st.noVote=new Set();const hands=st.P.map(()=>[draw(st),draw(st)]);
+ for(let r=1;r<=2;r++){const sp=st.speaker;if(!hands[sp].length)continue;const bill={center:null,F:[],A:[]};const c=botCenter(st,sp,hands[sp],rules);bill.center={card:hands[sp].splice(c.ci,1)[0],tgt:c.tgt,by:sp};
+  for(let o=1;o<n;o++){const j=(sp+o)%n;const pl=botPlace(st,bill,j,hands[j],rules);if(!pl)continue;S.opts+=pl.opts;S.optN++;const card=hands[j].splice(pl.ci,1)[0];bill[pl.S].push({card,tgt:pl.tgt,by:j});S.place++;if(card.e&&pl.tgt!=null&&(card.e.k==='player'||card.e.k==='planet'||card.e.k==='secret')){S.eP++;if(pl.tgt===j)S.eSelf++;else S.eRival++}}
+  const votes=castVotes(st,bill,r);votes.forEach((v,j)=>{if(!repGov(st))st.rem[j]-=v.n});resolveBot(st,bill,votes,rules,S)}
+ hands.forEach(h=>st.discard.push(...h));st.speaker=st.nextSpeaker!=null?st.nextSpeaker:ri(0,n-1);st.nextSpeaker=null}
+
+function stdPhase(st,S){const n=st.P.length;st.rem=st.P.map(p=>p.inf);st.noVote=new Set();
+ for(let r=1;r<=2;r++){let card=null;for(let t=0;t<8;t++){const c=draw(st);if(c.e&&(c.e.k==='law'||c.e.k==='secret')&&!cands(c.e.k,st).length){st.discard.push(c);continue}card=c;break}if(!card)continue;
+  const sp=st.speaker,bill={center:{card,tgt:undefined,by:sp},F:[],A:[]};
+  if(card.e){const tally=new Map(),votes=[];const cs=cands(card.e.k,st);voteOrder(st).forEach(j=>{const t=botTarget(card.e,st,j);const avg=cs.reduce((s,x)=>s+card.e.u(st.P[j],X(st,x)),0)/cs.length;const stake=card.e.u(st.P[j],X(st,t))-avg;let nv=0;if(stake>.03){nv=spend(st,j,stake,r);if(!repGov(st))st.rem[j]-=nv}votes[j]={side:null,n:nv};if(nv)tally.set(t,(tally.get(t)||0)+nv)});
+   let best,bv=-1,tie=false,tot=0,second=0;tally.forEach((v,t)=>{tot+=v;if(v>bv){second=bv<0?0:bv;bv=v;best=t;tie=false}else if(v===bv)tie=true;else if(v>second)second=v});
+   if(best===undefined||tie)best=botTarget(card.e,st,sp);
+   const c={card,o:card.e,tgt:best,by:sp,pos:'C'};const res=enact(st,[c],votes,card.n);discardBill(st,bill,res.act);
+   if(S)record(S,{res,W:null,tie:tie||bv<0,margin:tot?(bv-second)/tot:0,spkSide:botTarget(card.e,st,sp)===best?true:'no'})}
+  else{const votes=castVotes(st,bill,r);votes.forEach((v,j)=>{if(!repGov(st))st.rem[j]-=v.n});resolveBot(st,bill,votes,{elect:'pork',order:'pocket'},S)}}
+ st.speaker=st.nextSpeaker!=null?st.nextSpeaker:ri(0,n-1);st.nextSpeaker=null}
+
+function runBatch(cfg,onProg,onDone){const tracks=[{key:'std',label:'Standard rules'}].concat(cfg.variants.map(v=>({key:v,label:'Omnibus · '+VNAME[v]})));tracks.forEach(t=>t.S=newStats());let g=0;
+ function chunk(){const end=Math.min(cfg.games,g+20);for(;g<end;g++){R.rand=mulberry(cfg.seed*7919+g);const base=cfg.models?cfg.models.slice(0,cfg.n).map((p,i)=>({...p,i})):randPlayers(cfg.n);const sp0=ri(0,cfg.n-1);
+  tracks.forEach((t,ti)=>{R.rand=mulberry(cfg.seed*104729+g*31+ti);const st=newState(base);st.speaker=sp0;for(let ph=0;ph<cfg.phases;ph++){if(t.key==='std')stdPhase(st,t.S);else omniPhase(st,{elect:t.key,order:cfg.order},t.S)}t.S.endLaws+=st.acts.reduce((s,a)=>s+a.comps.length,0);t.S.games++})}
+  R.rand=Math.random;onProg(g/cfg.games);if(g<cfg.games)setTimeout(chunk,0);else onDone(tracks)}
+ chunk()}
+const VNAME={pork:'Pork rule',top:'Top contributor',center:'Center only'};
+window.OM={R,rnd,ri,shuffle,mulberry,SC,ELK,CARDS,FACTIONS,KEYS,randPlayers,avgG,newState,draw,X,outc,comps,cands,cu,sideU,decide,repGov,avail,spend,pF,botTarget,legalSides,namesNow,botPlace,botCenter,voteOrder,botVote,tallyV,topChooser,botOrder,orderSensitive,voted,removeAct,enact,discardBill,effLabel,runBatch,VNAME,isPersist};
+}
+</script>
+
+<script>
+{
+const O=window.OM,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U={tab:'play',n:6,elect:'pork',order:'pocket',seats:['H','B','B','B','B','B','B','B'],models:O.randPlayers(8),st:null,stage:'setup',round:1,hands:[],bill:null,pi:0,porder:[],sel:null,shown:false,votes:null,log:[],last:null,cs:null,W:null,phaseNo:0,timer:null,showModels:false};
+const P=()=>U.st.P, nm=j=>U.st?U.st.P[j].name:U.models[j].name, isBot=j=>U.seats[j]==='B';
+const fmt=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);
+const sideName=S=>S==='F'?'FOR':'AGAINST';
+function log(s){U.log.unshift(s);U.log=U.log.slice(0,80)}
+function tgtLabel(o,t){if(t===undefined)return'target chosen after the vote';if(t===null)return'no valid target (no effect)';if(o.k==='law')return t.name;if(o.k==='sc')return O.SC[t-1];if(o.k==='planet')return'a planet controlled by '+nm(t);if(o.k==='secret')return'a secret scored by '+nm(t);return nm(t)}
+
+/* ---------- cards ---------- */
+function cardHTML(card,pos,x={}){const ty=card.ty==='L'?'Law':'Directive';const kind=card.e?'Elect '+O.ELK[card.e.k]:'For / Against';let body;
+ if(card.e){body=`<div class="eh">Elect ${esc(O.ELK[card.e.k])}</div><div>${esc(card.e.t)}</div>`+(pos==='C'?`<div class="half a"><b>Against</b> The election fails; no effect.</div>`:'')}
+ else{const f=`<div class="half f"><b>For</b> ${esc(card.f.t)}</div>`,a=`<div class="half a"><b>Against</b> ${esc(card.a.t)}</div>`;body=pos==='F'?f+`<div class="mask">Against text hidden in the pocket</div>`:pos==='A'?`<div class="mask top">For text hidden in the pocket</div>`+a:f+a}
+ const life=card.ty==='L'?'Stays in play if enacted on its FOR or Elect side':'Resolves once, then is discarded';
+ return `<div class="card ${pos}${x.pick?' pick':''}${x.on?' on':''}"${x.ci!=null?` data-a="pick" data-v="${x.ci}" tabindex="0" role="button"`:''}><div class="ch"><span class="cn">${esc(card.n)}</span><span class="ct">${ty} · ${esc(kind)}</span></div>${body}${x.foot?`<div class="cf">${x.foot}</div>`:pos==='H'?`<div class="cf">${life}</div>`:''}</div>`}
+function foot(x){return `Inserted by <b>${esc(nm(x.by))}</b>`+(x.card.e?` · elects <b>${esc(tgtLabel(x.card.e,x.tgt))}</b>`:'')}
+function boardHTML(){const b=U.bill,k=Math.floor(P().length/2);const pk=S=>{let h='';for(let i=0;i<k;i++){const x=b[S][i];h+=x?cardHTML(x.card,S,{foot:foot(x)}):`<div class="slot">Open ${sideName(S)} pocket</div>`}return h};
+ return `<div class="board"><div class="side sf"><h3>FOR side · ${b.F.length}/${k}</h3>${pk('F')}</div><div class="mid"><h3>Central slot</h3>${b.center?cardHTML(b.center.card,'C',{foot:foot(b.center)}):'<div class="slot big">The Speaker places an agenda here</div>'}</div><div class="side sa"><h3>AGAINST side · ${b.A.length}/${k}</h3>${pk('A')}</div></div>`}
+
+/* ---------- setup ---------- */
+function setupHTML(){const n=U.n;const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="set" data-k="${key}" data-v="${v}" class="${String(U[key])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+ const seats=Array.from({length:n},(_,j)=>`<button data-a="seat" data-v="${j}" class="${U.seats[j]==='H'?'on':''}">${esc(U.models[j].name)}: ${U.seats[j]==='H'?'Human':'Bot'}</button>`).join('');
+ const mt=U.showModels?`<div class="scroll"><table><thead><tr><th>Name</th>${['VP','Influence','Fleet','Tech','Planets','TG','Action cards','Dreadnoughts','PDS','Secrets scored'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${U.models.slice(0,n).map((p,j)=>`<tr><td><input data-m="${j}" data-k="name" value="${esc(p.name)}" style="width:110px"></td>${O.KEYS.map(k=>`<td><input type="number" min="0" max="20" data-m="${j}" data-k="${k}" value="${p[k]}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small mute">Bots judge every bill against these numbers. Influence is each player's vote budget for the phase.</p>`:'';
+ return `<div class="panel"><h2>Set up the Agenda phase</h2>
+ <h3>Players</h3>${segs('n',[3,4,5,6,7,8].map(v=>[v,v]))}<p class="small mute">${Math.floor(n/2)} pockets per side, ${n-1} non-Speaker players.</p>
+ <h3>Elect cards in pockets</h3>${segs('elect',[['pork','Pork rule'],['top','Top contributor'],['center','Center only']])}<p class="small mute">${{pork:'Whoever inserts an Elect card names the player, planet, Act or strategy card on the spot.',top:'Elect targets stay blank until after the vote; the player who cast the most votes on the winning side fills them in.',center:'Elect cards may only go in the central slot. A player holding only Elect cards passes.'}[U.elect]}</p>
+ <h3>Resolution order</h3>${segs('order',[['pocket','Pocket order'],['speaker','Speaker chooses']])}
+ <h3>Seats</h3><div class="seg">${seats}</div><div class="row" style="margin-top:8px"><button data-a="preset" data-v="solo">Seat 1 human, rest bots</button><button data-a="preset" data-v="all">All human (hot-seat)</button><button data-a="preset" data-v="none">All bots (watch)</button></div>
+ <h3>Player models <span class="tag">optional</span></h3><div class="row"><button data-a="models">${U.showModels?'Hide':'Edit'} player models</button><button data-a="rand">Randomize players</button></div>${mt}
+ <div class="row" style="margin-top:18px"><button class="pri" data-a="start">Start Agenda phase</button></div></div>`}
+
+/* ---------- flow ---------- */
+function startGame(){U.st=O.newState(U.models.slice(0,U.n));U.st.speaker=0;U.acts=[];U.log=[];U.phaseNo=0;startPhase()}
+function startPhase(){const st=U.st;U.phaseNo++;st.rem=st.P.map(p=>p.inf);st.noVote=new Set();U.hands=st.P.map(()=>[O.draw(st),O.draw(st)]);U.round=1;log(`Agenda phase ${U.phaseNo} begins. ${nm(st.speaker)} holds the speaker token. Everyone is dealt 2 agenda cards.`);beginRound()}
+function beginRound(){U.bill={center:null,F:[],A:[]};U.stage='center';U.sel=null;U.shown=false;U.last=null;const n=P().length;U.porder=Array.from({length:n-1},(_,o)=>(U.st.speaker+1+o)%n);U.pi=0;go()}
+function actor(){if(U.stage==='center'||U.stage==='tie'||U.stage==='order')return U.st.speaker;if(U.stage==='place')return U.porder[U.pi];if(U.stage==='targets')return U.chooser;return null}
+function go(){render();clearTimeout(U.timer);const a=actor();if(a!=null&&isBot(a))U.timer=setTimeout(botAct,550)}
+function rules(){return{elect:U.elect,order:U.order}}
+function botAct(){const st=U.st,a=actor();
+ if(U.stage==='center'){const c=O.botCenter(st,a,U.hands[a],rules());placeCenter(c.ci,c.tgt)}
+ else if(U.stage==='place'){const pl=O.botPlace(st,U.bill,a,U.hands[a],rules());if(pl)placePocket(pl.ci,pl.S,pl.tgt);else passTurn()}
+ else if(U.stage==='tie'){const d=O.decide(U.bill,a,st);afterWinner(d.side||'F',true)}
+ else if(U.stage==='targets'){U.cs.forEach(c=>{if(c.o.isE&&c.tgt===undefined)c.tgt=O.botTarget(c.o,st,a)});log(`${nm(a)} (top contributor) fills in the election targets.`);afterTargets()}
+ else if(U.stage==='order'){U.cs=O.botOrder(U.cs,st,U.votes);log(`${nm(a)} sets the resolution order.`);finish()}}
+function placeCenter(ci,tgt){const j=U.st.speaker,card=U.hands[j].splice(ci,1)[0];U.bill.center={card,tgt,by:j};log(`${nm(j)} puts <b>${esc(card.n)}</b> in the central slot${card.e&&tgt!==undefined?` (elects ${esc(tgtLabel(card.e,tgt))})`:''}.`);U.stage='place';nextPlacer(true)}
+function placePocket(ci,S,tgt){const j=U.porder[U.pi],card=U.hands[j].splice(ci,1)[0];U.bill[S].push({card,tgt,by:j});log(`${nm(j)} slips <b>${esc(card.n)}</b> into a ${sideName(S)} pocket${card.e&&tgt!==undefined?` (elects ${esc(tgtLabel(card.e,tgt))})`:''}.`);U.pi++;nextPlacer()}
+function passTurn(){const j=U.porder[U.pi];log(`${nm(j)} has no legal placement and passes.`);U.pi++;nextPlacer()}
+function nextPlacer(){U.sel=null;U.shown=false;if(U.pi>=U.porder.length){enterVote();return}go()}
+function enterVote(){U.stage='vote';const st=U.st;U.votes=st.P.map((p,j)=>isBot(j)?O.botVote(st,U.bill,j,U.round):{side:null,n:0});log('The Speaker reads the bill aloud. Voting begins.');go()}
+function resolveVote(){const st=U.st;const{F,A}=O.tallyV(U.votes);U.tally={F,A};U.votes.forEach((v,j)=>{if(!O.repGov(st))st.rem[j]-=v.n});
+ log(`Votes: ${F} FOR, ${A} AGAINST.`);if(F===A){U.stage='tie';log('Tie. The Speaker decides.');go();return}afterWinner(F>A?'F':'A')}
+function afterWinner(W,tie){U.W=W;if(tie)log(`${nm(U.st.speaker)} breaks the tie for ${sideName(W)}.`);U.cs=O.comps(U.bill,W);
+ if(U.elect==='top'&&U.cs.some(c=>c.o.isE&&c.tgt===undefined)){U.chooser=O.topChooser(U.st,U.votes,W);U.stage='targets';U.sel={};go();return}afterTargets()}
+function afterTargets(){if(U.order==='speaker'&&U.cs.length>1){U.stage='order';go();return}finish()}
+function finish(){const st=U.st,before=st.P.map(p=>p.vp);const res=O.enact(st,U.cs,U.votes,U.bill.center.card.n);O.discardBill(st,U.bill,res.act);U.last={res,W:U.W,before,tally:U.tally};
+ log(`<b>${sideName(U.W)}</b> wins: ${res.done.length} effect${res.done.length===1?'':'s'} enacted${res.fizz?`, ${res.fizz} with no valid target`:''}.${res.act?` <b>${esc(res.act.name)}</b> enters play.`:''}`);
+ res.done.forEach(c=>{if(c.note)log(`${esc(c.card.n)}: ${esc(c.note)}.`)});U.stage='result';go()}
+function endPhase(){const st=U.st;U.hands.forEach(h=>st.discard.push(...h));U.hands=st.P.map(()=>[]);const nx=st.nextSpeaker!=null?st.nextSpeaker:(st.speaker+1)%st.P.length;st.speaker=nx;st.nextSpeaker=null;U.stage='phaseEnd';log(`Agenda phase ${U.phaseNo} ends. The speaker token passes to ${nm(nx)}.`);go()}
+
+/* ---------- action panel ---------- */
+function targetSelect(o,cur){const cs=O.cands(o.k,U.st);if(!cs.length)return`<p class="small neg">No valid target exists right now, so this election would have no effect.</p>`;const val=t=>o.k==='law'?t.id:t;
+ return `<label class="small mute">Elect ${esc(O.ELK[o.k])} <select data-tsel="1">${cs.map(t=>`<option value="${val(t)}"${cur!==undefined&&String(val(cur))===String(val(t))?' selected':''}>${esc(tgtLabel(o,t))}</option>`).join('')}</select></label>`}
+function readTarget(o){const s=$('[data-tsel]');if(!s)return null;const v=s.value;if(o.k==='law')return U.st.acts.find(a=>String(a.id)===v)||null;return Number(v)}
+function handPanel(j,center){const hand=U.hands[j];if(!U.shown)return `<div class="banner"><b>${esc(nm(j))}</b>, it's your turn to ${center?'put an agenda in the central slot':'insert an agenda into a pocket'}. Hand the device over, then reveal.</div><button class="pri" data-a="reveal">Show ${esc(nm(j))}'s hand</button>`;
+ const k=Math.floor(P().length/2),sel=U.sel;let h=`<p class="mute small" style="margin:0">Your hand is private. Pick a card${center?'':', then a side'}.</p><div class="hand">${hand.map((c,ci)=>cardHTML(c,'H',{ci,pick:1,on:sel&&sel.ci===ci})).join('')}</div>`;
+ if(!center&&!hand.some(c=>O.legalSides(U.bill,c,rules(),k).length))return h+`<p>No card in your hand can legally go in a pocket.</p><button class="pri" data-a="pass">Pass</button>`;
+ if(sel){const c=hand[sel.ci];if(center){h+=(c.e&&O.namesNow(rules())?targetSelect(c.e,sel.tgt):'')+`<div class="row" style="margin-top:10px"><button class="pri" data-a="placeC">Place in central slot</button></div>`}
+  else{const ls=O.legalSides(U.bill,c,rules(),k);if(!ls.length)h+=`<p class="small neg">${c.e&&U.elect==='center'?'Center only rule: Elect cards cannot go in a pocket.':'Both sides are full.'}</p>`;else h+=(c.e&&O.namesNow(rules())?targetSelect(c.e,sel.tgt):'')+`<div class="row" style="margin-top:10px">${ls.map(S=>`<button class="pri" data-a="placeP" data-v="${S}" style="background:var(--${S==='F'?'for':'ag'});border-color:var(--${S==='F'?'for':'ag'})">Insert on ${sideName(S)} side</button>`).join('')}</div>`}}
+ return h}
+function readout(){const st=U.st;const li=S=>{const cs=O.comps(U.bill,S);return cs.length?`<ol>${cs.map(c=>`<li><b>${esc(c.card.n)}</b>${c.o.isE?` → ${esc(tgtLabel(c.o,c.tgt))}`:''}: ${esc(c.o.t)}${O.isPersist(c)?' <span class="tag">stays in play</span>':''}</li>`).join('')}</ol>`:'<p class="small mute">No effects.</p>'};
+ return `<div class="read"><div class="rf"><h3 style="margin:0;color:var(--for)">If FOR wins</h3>${li('F')}</div><div class="ra"><h3 style="margin:0;color:var(--ag)">If AGAINST wins</h3>${li('A')}</div></div>`}
+function votePanel(){const st=U.st,rg=O.repGov(st);const{F,A}=O.tallyV(U.votes);
+ const rows=st.P.map((p,j)=>{const d=O.decide(U.bill,j,st),v=U.votes[j],av=O.avail(st,j);const lean=d.side?`leans <b style="color:var(--${d.side==='F'?'for':'ag'})">${sideName(d.side)}</b> by ${d.stake.toFixed(2)}`:'indifferent';
+  return `<tr><td data-l="Player"><b>${esc(p.name)}</b> ${j===st.speaker?'<span class="tag spk">Speaker</span>':''} <span class="tag">${isBot(j)?'Bot':'Human'}</span></td><td data-l="Votes left">${st.noVote.has(j)?'barred':av}</td><td data-l="Model">${lean}</td><td data-l="Vote"><div class="seg vs">${[['F','For'],['A','Against'],['','Abstain']].map(([s,l])=>`<button data-a="vside" data-j="${j}" data-v="${s}" class="${(v.side||'')===s?(s?'on'+s:'on0'):''}"${av?'':' disabled'}>${l}</button>`).join('')}</div></td><td data-l="Count"><input type="number" min="0" max="${av}" value="${v.n}" data-vn="${j}"${av&&v.side?'':' disabled'}></td></tr>`}).join('');
+ return `${readout()}<h3>Votes${rg?' <span class="tag">Representative Government: 1 vote each</span>':''}</h3><div class="scroll"><table class="stack"><thead><tr><th>Player</th><th>Votes left</th><th>Model</th><th>Vote</th><th>Count</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="tot"><span class="f">FOR ${F}</span><span class="a">AGAINST ${A}</span></div><div class="row"><button data-a="fillH">Fill human votes from their models</button><button class="pri" data-a="resolve">Resolve the vote</button></div><p class="small mute">Bot votes are pre-filled and you can still change them. Round 1 bots keep some influence back for round 2.</p>`}
+function resultPanel(){const L=U.last,st=U.st,r=L.res;const per=st.P.map((p,j)=>`<span class="tag">${esc(p.name)} <b class="${r.tot[j]>0?'pos':r.tot[j]<0?'neg':''}">${fmt(r.tot[j])}</b>${p.vp!==L.before[j]?` · VP ${L.before[j]}→${p.vp}`:''}</span>`).join(' ');
+ return `<div class="banner"><h3 style="margin:0 0 4px;font-size:22px;color:var(--${L.W==='F'?'for':'ag'})">${sideName(L.W)} wins, ${L.tally.F}–${L.tally.A}</h3>${r.act?`<b>${esc(r.act.name)}</b> enters play with ${r.act.comps.length} standing law effect${r.act.comps.length>1?'s':''}. Repealing it removes all of them.`:'No standing law effects; nothing enters play as an Act.'}</div>
+ <h3>Effects, in resolution order</h3><ol>${U.cs.map(c=>`<li><b>${esc(c.card.n)}</b>${c.o.isE?` → ${esc(tgtLabel(c.o,c.tgt))}`:''}: ${esc(c.o.t)} ${c.fizz?'<span class="tag">no valid target, no effect</span>':''}${c.note?` <span class="tag">${esc(c.note)}</span>`:''}</li>`).join('')}</ol>
+ <h3>Estimated value to each player</h3><p class="small mute" style="margin-top:0">VP-equivalents from the player models.</p><div class="row">${per}</div>
+ <div class="row" style="margin-top:16px">${U.round===1?'<button class="pri" data-a="round2">Start round 2</button>':'<button class="pri" data-a="endPhase">End Agenda phase</button>'}</div>`}
+function mainHTML(){if(U.stage==='setup')return setupHTML();const st=U.st,a=actor();
+ let head=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="font-size:28px">Agenda phase ${U.phaseNo} · Round ${U.round} of 2</h2><button data-a="restart">Back to setup</button></div>`;
+ if(U.stage==='phaseEnd')return head+`<div class="panel"><h2>Phase complete</h2><p>${st.acts.length} Omnibus Act${st.acts.length===1?'':'s'} in play. The speaker token is with ${esc(nm(st.speaker))}.</p><button class="pri" data-a="nextPhase">Start next Agenda phase</button></div>`;
+ let body='';
+ if(U.stage==='center'||U.stage==='place')body=isBot(a)?`<p class="mute">${esc(nm(a))} (bot) is choosing a card…</p>`:handPanel(a,U.stage==='center');
+ else if(U.stage==='vote')body=votePanel();
+ else if(U.stage==='tie')body=isBot(a)?'<p class="mute">The Speaker is breaking the tie…</p>':`${readout()}<div class="banner">The vote is tied. <b>${esc(nm(a))}</b>, as Speaker, choose the outcome.</div><div class="row"><button data-a="tie" data-v="F" class="pri" style="background:var(--for);border-color:var(--for)">FOR wins</button><button data-a="tie" data-v="A" class="pri" style="background:var(--ag);border-color:var(--ag)">AGAINST wins</button></div>`;
+ else if(U.stage==='targets')body=isBot(a)?'<p class="mute">The top contributor is choosing targets…</p>':`<div class="banner"><b>${esc(nm(a))}</b> cast the most votes for ${sideName(U.W)}, so they fill in every blank election.</div>${U.cs.map((c,i)=>c.o.isE&&c.tgt===undefined?`<div style="margin:8px 0"><b>${esc(c.card.n)}</b><br>${tsel2(c.o,i)}</div>`:'').join('')}<button class="pri" data-a="setTargets">Confirm targets</button>`;
+ else if(U.stage==='order')body=isBot(a)?'<p class="mute">The Speaker is setting the order…</p>':`<div class="banner"><b>${esc(nm(a))}</b>, as Speaker, set the order the effects resolve in.</div><ol>${U.cs.map((c,i)=>`<li class="row" style="margin-bottom:6px"><span style="flex:1"><b>${esc(c.card.n)}</b>: ${esc(c.o.t)}</span><button data-a="up" data-v="${i}"${i?'':' disabled'} aria-label="Move up">↑</button><button data-a="dn" data-v="${i}"${i<U.cs.length-1?'':' disabled'} aria-label="Move down">↓</button></li>`).join('')}</ol>${O.orderSensitive(U.cs)?'<p class="small">Some of these effects interact, so order may matter.</p>':''}<button class="pri" data-a="orderDone">Enact in this order</button>`;
+ else if(U.stage==='result')body=resultPanel();
+ return head+boardHTML()+`<div class="panel">${body}</div>`}
+function tsel2(o,i){const cs=O.cands(o.k,U.st);if(!cs.length)return'<span class="small neg">No valid target; no effect.</span>';const val=t=>o.k==='law'?t.id:t;return`<select data-ti="${i}">${cs.map(t=>`<option value="${val(t)}">${esc(tgtLabel(o,t))}</option>`).join('')}</select>`}
+function sideHTML(){if(!U.st)return `<div class="panel"><h2>How a round works</h2><ol class="small"><li>The Speaker puts one card in the central slot. Only it can go either way.</li><li>Clockwise, every other player inserts one card into a FOR or AGAINST pocket. Only the matching half of a pocketed card counts.</li><li>The Speaker reads both packages, then everyone votes.</li><li>The center card plus the winning side's cards resolve together. Their standing law effects become one <b>Omnibus Act</b>.</li></ol></div>`;
+ const st=U.st;const pl=st.P.map((p,j)=>`<tr><td>${esc(p.name)}${j===st.speaker?' <span class="tag spk">Speaker</span>':''}</td><td>${p.vp}</td><td>${O.avail(st,j)}</td><td>${U.hands[j]?U.hands[j].length:0}</td></tr>`).join('');
+ const acts=st.acts.length?st.acts.map(a=>`<div class="act"><b>${esc(a.name)}</b><div class="small mute">built around ${esc(a.center)}</div><ul>${a.comps.map(c=>`<li>${esc(c.card.n)}${c.o.isE?' → '+esc(tgtLabel(c.o,c.tgt)):''}</li>`).join('')}</ul><button data-a="repeal" data-v="${a.id}">Play Repeal Law</button></div>`).join(''):'<p class="small mute">None yet.</p>';
+ return `<div class="panel"><h3 style="margin-top:0">Players</h3><table><thead><tr><th>Player</th><th>VP</th><th>Votes</th><th>Cards</th></tr></thead><tbody>${pl}</tbody></table>
+ <h3>Omnibus Acts in play</h3>${acts}<h3>Log</h3><ol class="log">${U.log.map(l=>`<li>${l}</li>`).join('')}</ol></div>`}
+function render(){if(U.tab!=='play')return;$('#main').innerHTML=mainHTML();$('#side').innerHTML=sideHTML()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='tab'){U.tab=v;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));['play','batch','rules'].forEach(id=>$('#'+id).hidden=id!==v);render();return}
+ if(a==='set'){U[b.dataset.k]=b.dataset.k==='n'?Number(v):v;render()}
+ else if(a==='seat'){U.seats[v]=U.seats[v]==='H'?'B':'H';render()}
+ else if(a==='preset'){U.seats=U.seats.map((_,j)=>v==='all'?'H':v==='none'?'B':(j===0?'H':'B'));render()}
+ else if(a==='models'){U.showModels=!U.showModels;render()}
+ else if(a==='rand'){U.models=O.randPlayers(8);render()}
+ else if(a==='start'){startGame()}
+ else if(a==='restart'){clearTimeout(U.timer);U.stage='setup';U.st=null;render()}
+ else if(a==='reveal'){U.shown=true;render()}
+ else if(a==='pick'){const j=actor();const c=U.hands[j][Number(v)];U.sel={ci:Number(v),tgt:undefined};render()}
+ else if(a==='placeC'){const c=U.hands[actor()][U.sel.ci];placeCenter(U.sel.ci,c.e?(O.namesNow(rules())?readTarget(c.e):undefined):undefined)}
+ else if(a==='placeP'){const c=U.hands[actor()][U.sel.ci];placePocket(U.sel.ci,v,c.e?(O.namesNow(rules())?readTarget(c.e):undefined):undefined)}
+ else if(a==='pass'){passTurn()}
+ else if(a==='vside'){const j=Number(b.dataset.j),av=O.avail(U.st,j);U.votes[j]=v?{side:v,n:U.votes[j].n||av}:{side:null,n:0};render()}
+ else if(a==='fillH'){U.st.P.forEach((p,j)=>{if(!isBot(j))U.votes[j]=O.botVote(U.st,U.bill,j,U.round)});render()}
+ else if(a==='resolve'){resolveVote()}
+ else if(a==='tie'){afterWinner(v,true)}
+ else if(a==='setTargets'){document.querySelectorAll('[data-ti]').forEach(s=>{const c=U.cs[Number(s.dataset.ti)];c.tgt=c.o.k==='law'?U.st.acts.find(x=>String(x.id)===s.value):Number(s.value)});U.cs.forEach(c=>{if(c.o.isE&&c.tgt===undefined)c.tgt=null});afterTargets()}
+ else if(a==='up'||a==='dn'){const i=Number(v),k=a==='up'?i-1:i+1;[U.cs[i],U.cs[k]]=[U.cs[k],U.cs[i]];render()}
+ else if(a==='orderDone'){finish()}
+ else if(a==='round2'){U.round=2;beginRound()}
+ else if(a==='endPhase'){endPhase()}
+ else if(a==='nextPhase'){startPhase()}
+ else if(a==='repeal'){const act=U.st.acts.find(x=>String(x.id)===v);if(act){O.removeAct(U.st,act);log(`Repeal Law: <b>${esc(act.name)}</b> is discarded in full (${act.comps.length} effect${act.comps.length>1?'s':''}).`);render()}}
+ else if(a==='run'){runIt()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-a]')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.m!=null){const p=U.models[Number(t.dataset.m)];p[t.dataset.k]=t.dataset.k==='name'?t.value:Math.max(0,Number(t.value)||0);if(t.dataset.k==='name')render()}
+ else if(t.dataset.vn!=null){const j=Number(t.dataset.vn),av=O.avail(U.st,j);U.votes[j].n=Math.max(0,Math.min(av,Math.round(Number(t.value)||0)));render()}
+ else if(t.dataset.tsel&&U.sel){const c=U.hands[actor()][U.sel.ci];U.sel.tgt=readTarget(c.e)}});
+
+/* ---------- batch ---------- */
+const COLS={std:'var(--std)',pork:'var(--s1)',top:'var(--s2)',center:'var(--s3)'};
+function runIt(){const cfg={n:U.n,games:Math.max(10,Math.min(5000,Number($('#bG').value)||300)),phases:Math.max(1,Math.min(8,Number($('#bP').value)||3)),seed:Number($('#bS').value)||1,variants:$('#bAll').checked?['pork','top','center']:[U.elect],order:U.order,models:$('#bMy').checked?U.models:null};
+ $('#bInfo').textContent=`Running ${cfg.games} games × ${cfg.phases} phases at ${cfg.n} players…`;$('#bOut').innerHTML='';
+ O.runBatch(cfg,p=>{$('#bProg').style.width=(p*100).toFixed(0)+'%'},tr=>{$('#bInfo').textContent=`${cfg.games} games × ${cfg.phases} Agenda phases × 2 agendas at ${cfg.n} players. Resolution order: ${cfg.order==='speaker'?'Speaker chooses':'pocket order'}. Seed ${cfg.seed}.`;showBatch(tr,cfg)})}
+function showBatch(tr,cfg){const m=(t,f)=>f(t.S);const per=(a,b)=>b?a/b:0;const pct=x=>(x*100).toFixed(0)+'%',f2=x=>x.toFixed(2),f1=x=>x.toFixed(1);
+ const MET=[
+ ['Impact per agenda','Sum of every player’s gain or loss, in VP-equivalents',S=>per(S.impact,S.rounds),f2,1],
+ ['Standings swing per agenda','Gap between the biggest winner and biggest loser',S=>per(S.spread,S.rounds),f2,1],
+ ['Inconsequential agendas','Swing under 0.25 VP-equivalents',S=>per(S.incons,S.rounds),pct,1],
+ ['Effects enacted per agenda','',S=>per(S.comps,S.rounds),f2,0],
+ ['Standing law effects in play at game end','',S=>per(S.endLaws,S.games),f1,0],
+ ['VP moved by agendas per game','',S=>per(S.dvp,S.games),f2,0],
+ ['FOR wins','Of For/Against votes',S=>per(S.forW,S.fa),pct,0],
+ ['Ties broken by the Speaker','',S=>per(S.ties,S.rounds),pct,0],
+ ['Average winning margin','',S=>per(S.margin,S.rounds),pct,0],
+ ['Speaker got their preferred outcome','',S=>per(S.spk,S.spkN),pct,0],
+ ['Poison-pill placements','Inserted on the side the player then voted against',S=>S.place?per(S.pills,S.place):NaN,pct,0],
+ ['Elect placements naming self','',S=>S.eP?per(S.eSelf,S.eP):NaN,pct,0],
+ ['Elect placements naming a rival','',S=>S.eP?per(S.eRival,S.eP):NaN,pct,0],
+ ['Bills with order-sensitive effects','Two or more interacting effects in the winning package',S=>per(S.osens,S.rounds),pct,0],
+ ['Options per placement decision','Card × side (× target) choices',S=>S.optN?per(S.opts,S.optN):NaN,f1,0],
+ ['Effects that fizzled per agenda','No valid election target at resolution',S=>per(S.fizz,S.rounds),f2,0]];
+ const std=tr[0].S,best=tr[1];const v0=MET[1][2](std),v1=MET[1][2](best.S),i0=MET[2][2](std),i1=MET[2][2](best.S);
+ const find=`${best.label.replace('Omnibus · ','Omnibus with the ')} swings standings ${(v1/(v0||1)).toFixed(1)}× as much per agenda as standard rules, and the share of inconsequential agendas goes from ${pct(i0)} to ${pct(i1)}.`;
+ const legend=`<div class="legend">${tr.map(t=>`<span><i style="background:${COLS[t.key]}"></i>${esc(t.label)}</span>`).join('')}</div>`;
+ const barBlock=([lab,sub,fn,fm])=>{const vals=tr.map(t=>fn(t.S)),mx=Math.max(...vals.filter(x=>!isNaN(x)),1e-9);return`<div class="panel"><h3 style="margin-top:0">${lab}</h3>${sub?`<p class="small mute" style="margin:0 0 6px">${sub}</p>`:''}${tr.map((t,i)=>`<div class="bar" data-tip="${esc(t.label)}: ${fm(vals[i])}"><span class="small">${esc(t.label.replace('Omnibus · ',''))}</span><div class="tr"><div class="t" style="width:${(vals[i]/mx*100).toFixed(1)}%;background:${COLS[t.key]}"></div></div><span class="v">${fm(vals[i])}</span></div>`).join('')}</div>`};
+ const table=`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">All measures</h3><div class="scroll"><table><thead><tr><th>Measure</th>${tr.map(t=>`<th>${esc(t.label.replace('Omnibus · ','Omnibus: '))}</th>`).join('')}</tr></thead><tbody>${MET.map(([lab,sub,fn,fm])=>`<tr><td>${lab}${sub?`<div class="small mute">${sub}</div>`:''}</td>${tr.map(t=>{const x=fn(t.S);return`<td>${isNaN(x)?'—':fm(x)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+ const H=['<0.25','0.25–0.5','0.5–1','1–2','2+'];const hmx=Math.max(...tr.flatMap(t=>t.S.hist.map(h=>h/t.S.rounds)));
+ const hist=`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">How much each agenda moved the standings</h3><p class="small mute" style="margin:0">Share of agendas by swing between the biggest winner and loser (VP-equivalents).</p>${legend}<div class="hist">${H.map((_,b)=>`<div>${tr.map(t=>{const x=t.S.hist[b]/t.S.rounds;return`<span style="height:${(x/hmx*100).toFixed(1)}%;background:${COLS[t.key]}" data-tip="${esc(t.label)}, swing ${H[b]}: ${pct(x)}"></span>`}).join('')}</div>`).join('')}</div><div class="hl">${H.map(h=>`<span>${h}</span>`).join('')}</div></div>`;
+ const top=Object.entries(best.S.cards).sort((a,b)=>b[1]-a[1]).slice(0,10),tmx=top.length?top[0][1]:1;
+ const topH=`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Most-enacted effects · ${esc(best.label)}</h3>${top.map(([k,v])=>`<div class="bar" style="grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.5em" data-tip="${esc(k)}: enacted ${v} times"><span class="small">${esc(k)}</span><div class="tr"><div class="t" style="width:${(v/tmx*100).toFixed(1)}%;background:${COLS[best.key]}"></div></div><span class="v">${v}</span></div>`).join('')}</div>`;
+ $('#bOut').innerHTML=`<p class="find">${esc(find)}</p><p class="small mute" style="margin:0">Simulated results from bot players with heuristic, made-up valuations. Treat them as directional.</p>${legend}<div class="bars">${MET.slice(0,3).map(barBlock).join('')}</div>${hist}${table}${topH}`}
+
+/* tooltip */
+const tip=$('#tip');document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block';tip.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
+
+/* rules */
+$('#rulesBody').innerHTML=`<h2>The Omnibus Act variant</h2>
+<p>The Agenda phase keeps its two rounds. At the start of the phase every player is dealt 2 agenda cards as private information. Each round, every player commits one of them to that round's bill.</p>
+<h3>The Legislation Board</h3><ul><li>The central slot holds the Speaker's card. It is the only card that can resolve either way.</li><li>The FOR side and AGAINST side each have pockets equal to half the player count, rounded down (3 each at 6 players). A FOR pocket hides the card's Against text; an AGAINST pocket hides its For text.</li><li>Clockwise from the Speaker's left, each player inserts one card into any open pocket.</li></ul>
+<h3>Reading and voting</h3><p>The Speaker reads both packages: the central card's For outcome plus every FOR pocket, or its Against outcome plus every AGAINST pocket. Players vote as normal, spending influence across both rounds, and the Speaker breaks ties.</p>
+<h3>The Omnibus Act</h3><ul><li>Every effect in the winning package resolves. Directive effects, and the one-time Against effects on law cards, resolve once and are discarded.</li><li>Standing law effects (a law's For outcome or an elected law) become one <b>Omnibus Act</b> that stays in play.</li><li>Repeal Law discards an entire Act. Judicial Abolishment and Miscount Disclosed target whole Acts too, and New Constitution clears every Act already in play.</li></ul>
+<h3>Elect cards (test variants)</h3><ul><li><b>Pork rule (default):</b> whoever inserts an Elect card names its target on the spot. The Speaker does the same for a central Elect card.</li><li><b>Top contributor:</b> targets stay blank until the vote is over. The player who cast the most votes on the winning side fills them in.</li><li><b>Center only:</b> Elect cards may only go in the central slot. A player whose hand holds only Elect cards passes.</li><li>A central Elect card resolves if FOR wins. If AGAINST wins, the election fails.</li></ul>
+<h3>Resolution order (test variants)</h3><ul><li><b>Pocket order (default):</b> the central card first, then pockets in the order they were filled.</li><li><b>Speaker chooses:</b> the Speaker arranges the winning effects before they resolve.</li></ul>
+<h3>Not modelled in this version</h3><ul><li>Riders and other agenda-phase action cards, and faction voting abilities. The Repeal Law button stands in for the action card.</li><li>Covert Legislation is left out of the deck because its hidden-outcome mechanic conflicts with the board.</li><li>Transactions and table talk happen around the board in real play. The bots don't negotiate.</li></ul>
+<h3>How the bots think</h3><p>Each player model has VP, influence, fleet size, technology count, planets, trade goods, action cards, dreadnoughts, PDS and scored secrets. Every card effect has a rough formula that turns that state into a gain or loss in VP-equivalents. For example, Minister of Commerce is worth about +0.6 to its owner and Mutiny is a full VP. Bots pick the card and pocket that maximise their expected value, given an estimate of how the table will vote. That makes poison pills and self-serving elections emerge on their own. Bots vote for whichever outcome helps them more and save part of their influence for round 2.</p>
+<p class="small mute">Card texts are short paraphrases of the Prophecy of Kings agenda deck (base cards replaced or removed by PoK are excluded), so check exact wording against the physical cards. Effects on the game state are simplified to the attributes above.</p>`;
+render();
+}
+</script>
+</body>
+</html>
