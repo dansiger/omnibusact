@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Omnibus Act</title>
-<meta name="claude:search" content="An interactive simulator for a Twilight Imperium 4 Agenda phase variant where players stack their own agenda cards onto a Legislation Board, building omnibus bills with a FOR side and an AGAINST side before voting. Play it hot-seat with humans and bots, or run batch simulations comparing the variant against standard agenda rules. Dark space-console look with blue FOR and orange AGAINST pockets.">
+<meta name="claude:search" content="An illustrated explainer and interactive simulator for a Twilight Imperium 4 Agenda phase variant where players stack their own agenda cards onto a Legislation Board, building omnibus bills with a FOR side and an AGAINST side before voting. Play it hot-seat with humans and bots, or run batch simulations comparing the variant against standard agenda rules. Dark space-console look with blue FOR and orange AGAINST pockets.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
 <header><div class="wrap">
 <h1>Omnibus Act</h1>
 <p>A Legislation Board variant for the Twilight Imperium 4 Agenda phase. Every player stacks one of their agenda cards onto a bill, then the galaxy votes on the whole package.</p>
-<nav><button data-a="tab" data-v="play" class="on">Play</button><button data-a="tab" data-v="batch">Batch simulation</button><button data-a="tab" data-v="rules">Rules &amp; model</button></nav>
+<nav><button data-a="tab" data-v="intro" class="on">How it works</button><button data-a="tab" data-v="play">Play</button><button data-a="tab" data-v="batch">Batch simulation</button><button data-a="tab" data-v="rules">Rules &amp; model</button></nav>
 </div></header>
 
 <style>
@@ -83,7 +83,99 @@ td input[type=number]{width:64px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <main class="wrap">
-<section id="play"><div class="grid"><div id="main"></div><aside id="side"></aside></div></section>
+<style>
+#intro{padding-block:24px 8px}
+#intro .lede{font-size:18px;max-width:66ch;margin:8px 0 18px}
+#intro h2{font-size:clamp(28px,4vw,40px)}#intro h3{font-size:24px;margin:34px 0 10px}
+.picwrap{overflow-x:auto;border-radius:16px}.tablepic{display:block;width:100%;min-width:620px;height:auto;border-radius:16px}
+.cap{font-size:14px;color:var(--mute);margin:8px 0 0;max-width:80ch}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.steps>div{padding:14px 14px 16px;border-left:1px solid var(--line);font-size:15px}.steps>div:first-child{border-left:0}
+.steps b{display:block;font-family:"Saira Condensed",sans-serif;font-size:20px;color:var(--acc);margin-bottom:4px}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.steps>div{border-left:0;border-top:1px solid var(--line)}.steps>div:first-child{border-top:0}}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.why div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
+.why b{display:block;font-size:17px;margin-bottom:4px}
+.read .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<section id="intro">
+<h2>Lawmaking the way politicians actually do it</h2>
+<p class="lede">In the standard Agenda phase, one random card goes to a vote and often changes nothing. In an Omnibus Act, every player writes something into the bill. The Speaker sets the main question, and everyone else attaches their own interests to whichever side they want to pass, or quietly loads the side they want to fail.</p>
+
+<div class="picwrap"><svg class="tablepic" viewBox="0 0 1000 620" role="img" aria-label="Top-down view of the Legislation Board on a game table at a 6-player game, mid-round. The Speaker's card sits fully visible in the central slot. Three cards stand in blue FOR pockets on the left, each with its lower Against half hidden. Two cards stand in orange AGAINST pockets on the right, each with its upper For half hidden, and one AGAINST pocket is still open. A player is sliding a card toward the open pocket.">
+<defs>
+<pattern id="felt" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#1d4542"/><circle cx="1.5" cy="1.5" r=".7" fill="#235350"/></pattern>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#fff" stroke-opacity=".13" stroke-width="3"/></pattern>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
+<symbol id="cd" viewBox="0 0 72 150"><rect width="72" height="150" rx="6" fill="#e9eef1"/><path d="M0 6a6 6 0 0 1 6-6h60a6 6 0 0 1 6 6v20H0z" fill="#2b3a4f"/><rect x="8" y="9" width="44" height="4" rx="2" fill="#cfd8de"/><rect x="8" y="33" width="22" height="7" rx="2" fill="#257de0"/><rect x="8" y="46" width="56" height="3" rx="1.5" fill="#9aa6ad"/><rect x="8" y="53" width="50" height="3" rx="1.5" fill="#9aa6ad"/><rect x="8" y="60" width="54" height="3" rx="1.5" fill="#9aa6ad"/><rect x="8" y="67" width="34" height="3" rx="1.5" fill="#9aa6ad"/><line x1="8" y1="79" x2="64" y2="79" stroke="#c4cdd2"/><rect x="8" y="88" width="32" height="7" rx="2" fill="#f47230"/><rect x="8" y="101" width="56" height="3" rx="1.5" fill="#9aa6ad"/><rect x="8" y="108" width="52" height="3" rx="1.5" fill="#9aa6ad"/><rect x="8" y="115" width="56" height="3" rx="1.5" fill="#9aa6ad"/><rect x="8" y="122" width="40" height="3" rx="1.5" fill="#9aa6ad"/></symbol>
+<symbol id="cb" viewBox="0 0 72 150"><rect width="72" height="150" rx="6" fill="#2b3a4f" stroke="#55677d" stroke-width="2"/><circle cx="36" cy="75" r="18" fill="none" stroke="#7fe3d8" stroke-width="3"/><circle cx="36" cy="75" r="6" fill="#7fe3d8"/></symbol>
+</defs>
+<rect width="1000" height="620" rx="16" fill="url(#felt)"/>
+<g font-family="Saira, system-ui, sans-serif" text-anchor="middle">
+<text x="500" y="60" font-size="24" font-weight="600" fill="#7fe3d8">Central slot</text>
+<text x="500" y="84" font-size="19" fill="#c3d6d3">The Speaker's card. Both outcomes are live.</text>
+<line x1="500" y1="96" x2="500" y2="190" stroke="#7fe3d8" stroke-width="2"/>
+<text x="222" y="120" font-size="24" font-weight="600" fill="#8cc0ff">FOR pockets</text>
+<text x="222" y="144" font-size="19" fill="#c3d6d3">Hides each card's Against half</text>
+<line x1="222" y1="156" x2="222" y2="190" stroke="#8cc0ff" stroke-width="2"/>
+<text x="778" y="120" font-size="24" font-weight="600" fill="#ffb58a">AGAINST pockets</text>
+<text x="778" y="144" font-size="19" fill="#c3d6d3">Hides each card's For half</text>
+<line x1="778" y1="156" x2="778" y2="190" stroke="#ffb58a" stroke-width="2"/>
+</g>
+<rect x="36" y="192" width="928" height="262" rx="16" fill="#1f272a" stroke="#43535a" stroke-width="2" filter="url(#sh)"/>
+<rect x="48" y="204" width="352" height="238" rx="10" fill="#1a3048"/>
+<rect x="600" y="204" width="352" height="238" rx="10" fill="#3a2418"/>
+<g opacity=".35"><use href="#cd" x="58" y="222" width="72" height="150"/><rect x="54" y="290" width="80" height="102" rx="4" fill="#2a6fc0"/></g>
+<g filter="url(#sh)"><use href="#cd" x="142" y="222" width="72" height="150"/><use href="#cd" x="226" y="222" width="72" height="150"/><use href="#cd" x="310" y="222" width="72" height="150"/></g>
+<g><rect x="138" y="290" width="80" height="102" rx="4" fill="#2a6fc0"/><rect x="222" y="290" width="80" height="102" rx="4" fill="#2a6fc0"/><rect x="306" y="290" width="80" height="102" rx="4" fill="#2a6fc0"/><rect x="138" y="290" width="248" height="102" fill="url(#hatch)"/></g>
+<g font-family="Saira, system-ui, sans-serif" font-size="15" font-weight="600" fill="#e8f2ff" text-anchor="middle"><text x="178" y="378">FOR</text><text x="262" y="378">FOR</text><text x="346" y="378">FOR</text></g>
+<g filter="url(#sh)"><use href="#cd" x="618" y="262" width="72" height="150"/><use href="#cd" x="702" y="262" width="72" height="150"/></g>
+<g><rect x="614" y="238" width="80" height="104" rx="4" fill="#d9662c"/><rect x="698" y="238" width="80" height="104" rx="4" fill="#d9662c"/><rect x="782" y="238" width="80" height="104" rx="4" fill="#d9662c"/><rect x="614" y="238" width="248" height="104" fill="url(#hatch)"/><rect x="790" y="344" width="64" height="62" rx="4" fill="none" stroke="#ffb58a" stroke-width="2" stroke-dasharray="6 5"/></g>
+<g opacity=".35"><rect x="866" y="238" width="80" height="104" rx="4" fill="#d9662c"/></g>
+<g font-family="Saira, system-ui, sans-serif" font-size="15" font-weight="600" fill="#fff1e8" text-anchor="middle"><text x="654" y="262">AGAINST</text><text x="738" y="262">AGAINST</text><text x="822" y="262">AGAINST</text><text x="822" y="380" font-size="13" font-weight="500" fill="#ffb58a">open</text></g>
+<g font-family="Saira, system-ui, sans-serif" font-size="12" fill="#a9bcbe" text-anchor="middle"><text x="94" y="436">8 players only</text><text x="906" y="436">8 players only</text></g>
+<rect x="428" y="200" width="144" height="246" rx="10" fill="#132a2c" stroke="#7fe3d8" stroke-width="2"/>
+<use href="#cd" x="445" y="208" width="110" height="229" filter="url(#sh)"/>
+<rect x="451" y="214" width="98" height="18" fill="#2b3a4f"/><text x="500" y="228" font-family="Saira, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#fff" text-anchor="middle">Fleet Regulations</text>
+<g transform="translate(40 478) rotate(-6)"><use href="#cb" width="50" height="104"/></g>
+<g font-family="Saira, system-ui, sans-serif"><text x="110" y="522" font-size="21" font-weight="600" fill="#e8f1ef">Your other card</text><text x="110" y="548" font-size="19" fill="#c3d6d3">saved for round 2</text></g>
+<circle cx="475" cy="508" r="32" fill="#0f2629" stroke="#7fe3d8" stroke-width="3"/>
+<text x="475" y="513" font-family="Saira, system-ui, sans-serif" font-size="13" font-weight="600" fill="#7fe3d8" text-anchor="middle">Speaker</text>
+<text x="475" y="572" font-family="Saira, system-ui, sans-serif" font-size="19" fill="#c3d6d3" text-anchor="middle">reads both packages aloud</text>
+<path d="M738 470 C760 420 800 420 818 414" fill="none" stroke="#ffb58a" stroke-width="2.5" stroke-dasharray="7 6"/>
+<path d="M818 414 l-12 -3 l6 11z" fill="#ffb58a"/>
+<g transform="translate(700 476) rotate(-10)" filter="url(#sh)"><use href="#cd" width="52" height="108"/></g>
+<g font-family="Saira, system-ui, sans-serif"><text x="782" y="520" font-size="21" font-weight="600" fill="#e8f1ef">Next player inserts</text><text x="782" y="546" font-size="19" fill="#c3d6d3">into an open pocket</text></g>
+</svg></div>
+<p class="cap">A 6-player table, partway through a round. With 6 players, each side uses three pockets. The fourth pocket on each side is only used at 8 players. Pocketed cards go in face-up, so the whole table can see, and argue about, what's been added to each side.</p>
+
+<h3>One round, start to finish</h3>
+<div class="steps">
+<div><b>Deal</b>At the start of the phase, each player gets 2 agenda cards and keeps them hidden. Each round, you play one.</div>
+<div><b>Speaker opens</b>The Speaker puts one card in the central slot. It's the only card that can resolve either way.</div>
+<div><b>Pork goes in</b>Clockwise, each other player puts one card into an open FOR or AGAINST pocket. Only the visible half counts.</div>
+<div><b>Read &amp; vote</b>The Speaker reads out everything that happens if FOR wins, then everything if AGAINST wins. Vote as normal.</div>
+<div><b>Enact</b>The winning package resolves. Its lasting effects become one Omnibus Act; Repeal Law removes the whole thing.</div>
+</div>
+
+<h3>A bill at the table</h3>
+<p style="max-width:70ch">The Hacan Speaker opens with <b>Fleet Regulations</b>. Sol slips <b>Minister of Commerce</b> into a FOR pocket and names itself. Xxcha adds <b>Mutiny</b> to FOR, and Naalu adds <b>Shared Research</b>. On the other side, cash-poor Letnev pockets <b>Economic Equality</b> under AGAINST to punish the trade-good hoarders. Mentak puts <b>Public Execution</b> on AGAINST and names the Speaker.</p>
+<div class="read">
+<div class="rf"><h3 style="margin:0;color:var(--for)">If FOR wins</h3><ol><li><b>Fleet Regulations</b>: no more than 4 tokens in any fleet pool.</li><li><b>Minister of Commerce</b> → Sol: Sol earns trade goods from its neighbors every round.</li><li><b>Mutiny</b>: everyone who voted FOR gains 1 VP.</li><li><b>Shared Research</b>: units can move through nebulae.</li></ol><p class="note">Fleet Regulations, Minister of Commerce and Shared Research stay in play together as Omnibus Act 1. Mutiny resolves once and is discarded.</p></div>
+<div class="ra"><h3 style="margin:0;color:var(--ag)">If AGAINST wins</h3><ol><li><b>Fleet Regulations</b>: everyone adds 1 token to their fleet pool.</li><li><b>Economic Equality</b>: everyone returns all their trade goods.</li><li><b>Public Execution</b> → Hacan: discards its action cards, loses the speaker token, and can't vote for the rest of the phase.</li></ol><p class="note">Everything here resolves once, so no Act enters play.</p></div>
+</div>
+<p style="max-width:70ch">Mutiny's free VP pulls votes toward FOR. But a FOR vote also hands Sol a permanent income, and the AGAINST side is now both a trap for the Speaker and a tax on rich players. Nobody is voting on fleet pools anymore.</p>
+
+<h3>Why it plays differently</h3>
+<div class="why">
+<div><b>Pork</b>Elections in pockets let players write their own gains straight into the law.</div>
+<div><b>Poison pills</b>Put something nobody can stomach on the side you want to fail, and you can sink it.</div>
+<div><b>Logrolling</b>Pocketed cards are face-up while the bill is built, so every placement can be bargained over: "I'll vote FOR if you leave Arms Reduction off it."</div>
+<div><b>Every vote matters</b>Several effects ride on each vote, so it's rare for a result to change nothing.</div>
+</div>
+<div class="row" style="margin:24px 0 8px"><button class="pri" data-a="tab" data-v="play">Try it in the simulator</button><button data-a="tab" data-v="rules">Read the full rules</button></div>
+</section>
+<section id="play" hidden><div class="grid"><div id="main"></div><aside id="side"></aside></div></section>
 
 <style>
 #batch{padding-block:20px}
@@ -102,7 +194,8 @@ td input[type=number]{width:64px}
 .hist>div{display:flex;gap:2px;align-items:flex-end;height:100%}
 .hist span{flex:1;border-radius:4px 4px 0 0;min-height:1px}
 .hl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;display:none;z-index:9;max-width:260px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:8px 11px;border-radius:8px;display:none;z-index:9;max-width:300px;box-shadow:0 4px 14px rgb(0 0 0/.25)}
+.info{min-height:0;width:26px;height:26px;padding:0;border-radius:50%;font:italic 600 14px Georgia,serif;vertical-align:3px;margin-left:4px;color:var(--mute)}.info:hover{color:var(--acc);border-color:var(--acc)}
 .prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}.prog div{height:100%;background:var(--acc);width:0}
 </style>
 <section id="batch" hidden>
@@ -110,12 +203,12 @@ td input[type=number]{width:64px}
 <h2>Batch simulation</h2>
 <p class="mute" style="margin-top:0">Bots play every seat. Each simulated game runs several Agenda phases twice from the same starting galaxy, once under standard rules and once under each Omnibus variant, then compares the outcomes. The player count and resolution-order rule come from the Play tab's setup.</p>
 <div class="ctl">
-<label>Games<input id="bG" type="number" min="10" max="5000" value="300"></label>
-<label>Agenda phases per game<input id="bP" type="number" min="1" max="8" value="3"></label>
-<label>Random seed<input id="bS" type="number" value="42"></label>
-<label class="chk"><input id="bAll" type="checkbox" checked> Compare all three Elect rules</label>
-<label class="chk"><input id="bMy" type="checkbox"> Use my player models</label>
-<button class="pri" data-a="run">Run simulation</button>
+<label data-tip="Number of simulated games. More games give steadier averages; 300 runs in a few seconds.">Games<input id="bG" type="number" min="10" max="5000" value="300"></label>
+<label data-tip="Agenda phases per game, each with 2 votes. Mecatol Rex is usually claimed by round 2–3, so 3–4 phases is typical.">Agenda phases per game<input id="bP" type="number" min="1" max="8" value="3"></label>
+<label data-tip="The same seed and settings always give identical results. Change it to check that a finding is not a fluke.">Random seed<input id="bS" type="number" value="42"></label>
+<label class="chk" data-tip="Run Pork rule, Top contributor and Center only side by side. Unticked, only the Elect rule chosen on the Play tab runs."><input id="bAll" type="checkbox" checked> Compare all three Elect rules</label>
+<label class="chk" data-tip="Start every game from the player models on the Play tab instead of a fresh random galaxy. Good for testing a specific table situation."><input id="bMy" type="checkbox"> Use my player models</label>
+<button class="pri" data-a="run" data-tip="Bots play every seat. Each game is played under standard rules and under each Omnibus variant from the same starting position.">Run simulation</button>
 </div>
 <div class="prog"><div id="bProg"></div></div>
 <p id="bInfo" class="small mute"></p>
@@ -333,10 +426,11 @@ window.OM={R,rnd,ri,shuffle,mulberry,SC,ELK,CARDS,FACTIONS,KEYS,randPlayers,avgG
 {
 const O=window.OM,$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const U={tab:'play',n:6,elect:'pork',order:'pocket',seats:['H','B','B','B','B','B','B','B'],models:O.randPlayers(8),st:null,stage:'setup',round:1,hands:[],bill:null,pi:0,porder:[],sel:null,shown:false,votes:null,log:[],last:null,cs:null,W:null,phaseNo:0,timer:null,showModels:false};
+const U={tab:'intro',n:6,elect:'pork',order:'pocket',seats:['H','B','B','B','B','B','B','B'],models:O.randPlayers(8),st:null,stage:'setup',round:1,hands:[],bill:null,pi:0,porder:[],sel:null,shown:false,votes:null,log:[],last:null,cs:null,W:null,phaseNo:0,timer:null,showModels:false};
 const P=()=>U.st.P, nm=j=>U.st?U.st.P[j].name:U.models[j].name, isBot=j=>U.seats[j]==='B';
 const fmt=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);
 const sideName=S=>S==='F'?'FOR':'AGAINST';
+const ti=t=>` data-tip="${esc(t)}"`, info=t=>`<button class="info" type="button" aria-label="${esc(t)}"${ti(t)}>i</button>`;
 function log(s){U.log.unshift(s);U.log=U.log.slice(0,80)}
 function tgtLabel(o,t){if(t===undefined)return'target chosen after the vote';if(t===null)return'no valid target (no effect)';if(o.k==='law')return t.name;if(o.k==='sc')return O.SC[t-1];if(o.k==='planet')return'a planet controlled by '+nm(t);if(o.k==='secret')return'a secret scored by '+nm(t);return nm(t)}
 
@@ -351,16 +445,16 @@ function boardHTML(){const b=U.bill,k=Math.floor(P().length/2);const pk=S=>{let 
  return `<div class="board"><div class="side sf"><h3>FOR side · ${b.F.length}/${k}</h3>${pk('F')}</div><div class="mid"><h3>Central slot</h3>${b.center?cardHTML(b.center.card,'C',{foot:foot(b.center)}):'<div class="slot big">The Speaker places an agenda here</div>'}</div><div class="side sa"><h3>AGAINST side · ${b.A.length}/${k}</h3>${pk('A')}</div></div>`}
 
 /* ---------- setup ---------- */
-function setupHTML(){const n=U.n;const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="set" data-k="${key}" data-v="${v}" class="${String(U[key])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
- const seats=Array.from({length:n},(_,j)=>`<button data-a="seat" data-v="${j}" class="${U.seats[j]==='H'?'on':''}">${esc(U.models[j].name)}: ${U.seats[j]==='H'?'Human':'Bot'}</button>`).join('');
- const mt=U.showModels?`<div class="scroll"><table><thead><tr><th>Name</th>${['VP','Influence','Fleet','Tech','Planets','TG','Action cards','Dreadnoughts','PDS','Secrets scored'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${U.models.slice(0,n).map((p,j)=>`<tr><td><input data-m="${j}" data-k="name" value="${esc(p.name)}" style="width:110px"></td>${O.KEYS.map(k=>`<td><input type="number" min="0" max="20" data-m="${j}" data-k="${k}" value="${p[k]}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small mute">Bots judge every bill against these numbers. Influence is each player's vote budget for the phase.</p>`:'';
+function setupHTML(){const n=U.n;const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l,t])=>`<button data-a="set" data-k="${key}" data-v="${v}" class="${String(U[key])===String(v)?'on':''}"${t?ti(t):''}>${l}</button>`).join('')}</div>`;
+ const seats=Array.from({length:n},(_,j)=>`<button data-a="seat" data-v="${j}" class="${U.seats[j]==='H'?'on':''}"${ti('Click to switch this seat between Human (you make its choices) and Bot (it plays itself using its player model).')}>${esc(U.models[j].name)}: ${U.seats[j]==='H'?'Human':'Bot'}</button>`).join('');
+ const mt=U.showModels?`<div class="scroll"><table><thead><tr><th>Name</th>${[['VP','Victory points. Seed of an Empire, Mutiny and Political Censure read and change this.'],['Influence','Total votes this player can cast over the phase. It is spent across both rounds.'],['Fleet','Rough fleet size, 1–10. Fleet Regulations, Arms Reduction and wormhole agendas weigh this.'],['Tech','Technologies owned. Anti-Intellectual Revolution and research agendas weigh this.'],['Planets','Planets controlled. Used for infantry and mech agendas, and as the Elect Planet target pool.'],['TG','Trade goods. Economic Equality and Minister of Commerce care about this.'],['Action cards','Action cards in hand. Several agendas discard or limit them.'],['Dreadnoughts','Dreadnoughts on the board. Arms Reduction cuts these to 2.'],['PDS','PDS units. Homeland Defense Act and Enforced Travel Ban weigh this.'],['Secrets scored','Scored secret objectives. Classified Document Leaks can only target a player with at least 1.']].map(([h,t])=>`<th${ti(t)}>${h}</th>`).join('')}</tr></thead><tbody>${U.models.slice(0,n).map((p,j)=>`<tr><td><input data-m="${j}" data-k="name" value="${esc(p.name)}" style="width:110px"></td>${O.KEYS.map(k=>`<td><input type="number" min="0" max="20" data-m="${j}" data-k="${k}" value="${p[k]}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small mute">Bots judge every bill against these numbers. Influence is each player's vote budget for the phase.</p>`:'';
  return `<div class="panel"><h2>Set up the Agenda phase</h2>
- <h3>Players</h3>${segs('n',[3,4,5,6,7,8].map(v=>[v,v]))}<p class="small mute">${Math.floor(n/2)} pockets per side, ${n-1} non-Speaker players.</p>
- <h3>Elect cards in pockets</h3>${segs('elect',[['pork','Pork rule'],['top','Top contributor'],['center','Center only']])}<p class="small mute">${{pork:'Whoever inserts an Elect card names the player, planet, Act or strategy card on the spot.',top:'Elect targets stay blank until after the vote; the player who cast the most votes on the winning side fills them in.',center:'Elect cards may only go in the central slot. A player holding only Elect cards passes.'}[U.elect]}</p>
- <h3>Resolution order</h3>${segs('order',[['pocket','Pocket order'],['speaker','Speaker chooses']])}
- <h3>Seats</h3><div class="seg">${seats}</div><div class="row" style="margin-top:8px"><button data-a="preset" data-v="solo">Seat 1 human, rest bots</button><button data-a="preset" data-v="all">All human (hot-seat)</button><button data-a="preset" data-v="none">All bots (watch)</button></div>
- <h3>Player models <span class="tag">optional</span></h3><div class="row"><button data-a="models">${U.showModels?'Hide':'Edit'} player models</button><button data-a="rand">Randomize players</button></div>${mt}
- <div class="row" style="margin-top:18px"><button class="pri" data-a="start">Start Agenda phase</button></div></div>`}
+ <h3>Players ${info('Seats at the table, 3–8. Each side of the board gets half the player count in pockets, rounded down.')}</h3>${segs('n',[3,4,5,6,7,8].map(v=>[v,v,`${v} players: ${Math.floor(v/2)} pockets per side for ${v-1} non-Speaker players`+(v%2?'. Every pocket fills, so the last players to place may be forced onto one side.':'.')]))}<p class="small mute">${Math.floor(n/2)} pockets per side, ${n-1} non-Speaker players.</p>
+ <h3>Elect cards in pockets ${info('About half the deck are Elect cards (elect a player, planet, law and so on), which have no For/Against halves. This rule decides how they work on the board.')}</h3>${segs('elect',[['pork','Pork rule','Default. Whoever inserts an Elect card names its target on the spot, usually themselves or a rival. It counts only if that card’s side wins.'],['top','Top contributor','Elect cards go in with their targets blank. After the vote, the player who cast the most votes on the winning side fills in every blank. Rewards backing the winner heavily.'],['center','Center only','Elect cards may only be played into the central slot by the Speaker. Pockets hold only For/Against cards; a player with nothing else to play passes.']])}<p class="small mute">${{pork:'Whoever inserts an Elect card names the player, planet, Act or strategy card on the spot.',top:'Elect targets stay blank until after the vote; the player who cast the most votes on the winning side fills them in.',center:'Elect cards may only go in the central slot. A player holding only Elect cards passes.'}[U.elect]}</p>
+ <h3>Resolution order ${info('Some effects in a bill interact, for example Economic Equality followed by a card that grants trade goods. This decides who sets their order.')}</h3>${segs('order',[['pocket','Pocket order','Default. The central card resolves first, then pockets in the order they were filled. Predictable, with no extra decisions.'],['speaker','Speaker chooses','After the vote, the Speaker arranges the winning effects in any order. More Speaker power and one more decision.']])}
+ <h3>Seats ${info('Human seats are played by whoever holds the device. Bots pick cards, pockets, targets and votes from their player model.')}</h3><div class="seg">${seats}</div><div class="row" style="margin-top:8px"><button data-a="preset" data-v="solo"${ti('Play one seat yourself against five bots. The quickest way to test the idea alone.')}>Seat 1 human, rest bots</button><button data-a="preset" data-v="all"${ti('Pass the device around the table. Each player reveals their hand only on their turn.')}>All human (hot-seat)</button><button data-a="preset" data-v="none"${ti('Bots play every seat. Watch a phase unfold, stepping through each result.')}>All bots (watch)</button></div>
+ <h3>Player models <span class="tag">optional</span> ${info('A light model of each player’s position. Bots use it to judge whether a bill helps them, and the vote screen shows which way each model leans.')}</h3><div class="row"><button data-a="models"${ti('Show or hide a table where you can set every player’s VP, influence, fleet and more.')}>${U.showModels?'Hide':'Edit'} player models</button><button data-a="rand"${ti('Generate new faction names and random game states for all seats.')}>Randomize players</button></div>${mt}
+ <div class="row" style="margin-top:18px"><button class="pri" data-a="start"${ti('Deal 2 agenda cards to every player and begin round 1 with seat 1 as Speaker.')}>Start Agenda phase</button></div></div>`}
 
 /* ---------- flow ---------- */
 function startGame(){U.st=O.newState(U.models.slice(0,U.n));U.st.speaker=0;U.acts=[];U.log=[];U.phaseNo=0;startPhase()}
@@ -394,26 +488,26 @@ function endPhase(){const st=U.st;U.hands.forEach(h=>st.discard.push(...h));U.ha
 function targetSelect(o,cur){const cs=O.cands(o.k,U.st);if(!cs.length)return`<p class="small neg">No valid target exists right now, so this election would have no effect.</p>`;const val=t=>o.k==='law'?t.id:t;
  return `<label class="small mute">Elect ${esc(O.ELK[o.k])} <select data-tsel="1">${cs.map(t=>`<option value="${val(t)}"${cur!==undefined&&String(val(cur))===String(val(t))?' selected':''}>${esc(tgtLabel(o,t))}</option>`).join('')}</select></label>`}
 function readTarget(o){const s=$('[data-tsel]');if(!s)return null;const v=s.value;if(o.k==='law')return U.st.acts.find(a=>String(a.id)===v)||null;return Number(v)}
-function handPanel(j,center){const hand=U.hands[j];if(!U.shown)return `<div class="banner"><b>${esc(nm(j))}</b>, it's your turn to ${center?'put an agenda in the central slot':'insert an agenda into a pocket'}. Hand the device over, then reveal.</div><button class="pri" data-a="reveal">Show ${esc(nm(j))}'s hand</button>`;
+function handPanel(j,center){const hand=U.hands[j];if(!U.shown)return `<div class="banner"><b>${esc(nm(j))}</b>, it's your turn to ${center?'put an agenda in the central slot':'insert an agenda into a pocket'}. Hand the device over, then reveal.</div><button class="pri" data-a="reveal"${ti('Hot-seat privacy: pass the device to this player first. Their hand is hidden from everyone else.')}>Show ${esc(nm(j))}'s hand</button>`;
  const k=Math.floor(P().length/2),sel=U.sel;let h=`<p class="mute small" style="margin:0">Your hand is private. Pick a card${center?'':', then a side'}.</p><div class="hand">${hand.map((c,ci)=>cardHTML(c,'H',{ci,pick:1,on:sel&&sel.ci===ci})).join('')}</div>`;
- if(!center&&!hand.some(c=>O.legalSides(U.bill,c,rules(),k).length))return h+`<p>No card in your hand can legally go in a pocket.</p><button class="pri" data-a="pass">Pass</button>`;
- if(sel){const c=hand[sel.ci];if(center){h+=(c.e&&O.namesNow(rules())?targetSelect(c.e,sel.tgt):'')+`<div class="row" style="margin-top:10px"><button class="pri" data-a="placeC">Place in central slot</button></div>`}
-  else{const ls=O.legalSides(U.bill,c,rules(),k);if(!ls.length)h+=`<p class="small neg">${c.e&&U.elect==='center'?'Center only rule: Elect cards cannot go in a pocket.':'Both sides are full.'}</p>`;else h+=(c.e&&O.namesNow(rules())?targetSelect(c.e,sel.tgt):'')+`<div class="row" style="margin-top:10px">${ls.map(S=>`<button class="pri" data-a="placeP" data-v="${S}" style="background:var(--${S==='F'?'for':'ag'});border-color:var(--${S==='F'?'for':'ag'})">Insert on ${sideName(S)} side</button>`).join('')}</div>`}}
+ if(!center&&!hand.some(c=>O.legalSides(U.bill,c,rules(),k).length))return h+`<p>No card in your hand can legally go in a pocket.</p><button class="pri" data-a="pass"${ti('You have no card that can legally go in an open pocket. You play nothing this round.')}>Pass</button>`;
+ if(sel){const c=hand[sel.ci];if(center){h+=(c.e&&O.namesNow(rules())?targetSelect(c.e,sel.tgt):'')+`<div class="row" style="margin-top:10px"><button class="pri" data-a="placeC"${ti('The central card is the only one that resolves either way: its For half if FOR wins, its Against half if AGAINST wins.')}>Place in central slot</button></div>`}
+  else{const ls=O.legalSides(U.bill,c,rules(),k);if(!ls.length)h+=`<p class="small neg">${c.e&&U.elect==='center'?'Center only rule: Elect cards cannot go in a pocket.':'Both sides are full.'}</p>`;else h+=(c.e&&O.namesNow(rules())?targetSelect(c.e,sel.tgt):'')+`<div class="row" style="margin-top:10px">${ls.map(S=>`<button class="pri" data-a="placeP" data-v="${S}"${ti(S==='F'?'Only this card’s For half counts, and only if FOR wins. The pocket hides its Against half.':'Only this card’s Against half counts, and only if AGAINST wins. The pocket hides its For half.')} style="background:var(--${S==='F'?'for':'ag'});border-color:var(--${S==='F'?'for':'ag'})">Insert on ${sideName(S)} side</button>`).join('')}</div>`}}
  return h}
-function readout(){const st=U.st;const li=S=>{const cs=O.comps(U.bill,S);return cs.length?`<ol>${cs.map(c=>`<li><b>${esc(c.card.n)}</b>${c.o.isE?` → ${esc(tgtLabel(c.o,c.tgt))}`:''}: ${esc(c.o.t)}${O.isPersist(c)?' <span class="tag">stays in play</span>':''}</li>`).join('')}</ol>`:'<p class="small mute">No effects.</p>'};
+function readout(){const st=U.st;const li=S=>{const cs=O.comps(U.bill,S);return cs.length?`<ol>${cs.map(c=>`<li><b>${esc(c.card.n)}</b>${c.o.isE?` → ${esc(tgtLabel(c.o,c.tgt))}`:''}: ${esc(c.o.t)}${O.isPersist(c)?` <span class="tag"${ti('A standing law effect. If this side wins, it becomes part of the Omnibus Act and stays until repealed.')}>stays in play</span>`:''}</li>`).join('')}</ol>`:'<p class="small mute">No effects.</p>'};
  return `<div class="read"><div class="rf"><h3 style="margin:0;color:var(--for)">If FOR wins</h3>${li('F')}</div><div class="ra"><h3 style="margin:0;color:var(--ag)">If AGAINST wins</h3>${li('A')}</div></div>`}
 function votePanel(){const st=U.st,rg=O.repGov(st);const{F,A}=O.tallyV(U.votes);
  const rows=st.P.map((p,j)=>{const d=O.decide(U.bill,j,st),v=U.votes[j],av=O.avail(st,j);const lean=d.side?`leans <b style="color:var(--${d.side==='F'?'for':'ag'})">${sideName(d.side)}</b> by ${d.stake.toFixed(2)}`:'indifferent';
-  return `<tr><td data-l="Player"><b>${esc(p.name)}</b> ${j===st.speaker?'<span class="tag spk">Speaker</span>':''} <span class="tag">${isBot(j)?'Bot':'Human'}</span></td><td data-l="Votes left">${st.noVote.has(j)?'barred':av}</td><td data-l="Model">${lean}</td><td data-l="Vote"><div class="seg vs">${[['F','For'],['A','Against'],['','Abstain']].map(([s,l])=>`<button data-a="vside" data-j="${j}" data-v="${s}" class="${(v.side||'')===s?(s?'on'+s:'on0'):''}"${av?'':' disabled'}>${l}</button>`).join('')}</div></td><td data-l="Count"><input type="number" min="0" max="${av}" value="${v.n}" data-vn="${j}"${av&&v.side?'':' disabled'}></td></tr>`}).join('');
- return `${readout()}<h3>Votes${rg?' <span class="tag">Representative Government: 1 vote each</span>':''}</h3><div class="scroll"><table class="stack"><thead><tr><th>Player</th><th>Votes left</th><th>Model</th><th>Vote</th><th>Count</th></tr></thead><tbody>${rows}</tbody></table></div>
- <div class="tot"><span class="f">FOR ${F}</span><span class="a">AGAINST ${A}</span></div><div class="row"><button data-a="fillH">Fill human votes from their models</button><button class="pri" data-a="resolve">Resolve the vote</button></div><p class="small mute">Bot votes are pre-filled and you can still change them. Round 1 bots keep some influence back for round 2.</p>`}
+  return `<tr><td data-l="Player"><b>${esc(p.name)}</b> ${j===st.speaker?'<span class="tag spk">Speaker</span>':''} <span class="tag">${isBot(j)?'Bot':'Human'}</span></td><td data-l="Votes left">${st.noVote.has(j)?'barred':av}</td><td data-l="Model">${lean}</td><td data-l="Vote"><div class="seg vs">${[['F','For','Vote for the FOR package'],['A','Against','Vote for the AGAINST package'],['','Abstain','Cast no votes. Effects that target players who voted For or Against skip you.']].map(([s,l,t])=>`<button data-a="vside" data-j="${j}" data-v="${s}"${ti(t)} class="${(v.side||'')===s?(s?'on'+s:'on0'):''}"${av?'':' disabled'}>${l}</button>`).join('')}</div></td><td data-l="Count"><input type="number" min="0" max="${av}" value="${v.n}" data-vn="${j}"${av&&v.side?'':' disabled'}></td></tr>`}).join('');
+ return `${readout()}<h3>Votes${rg?' <span class="tag">Representative Government: 1 vote each</span>':''}</h3><div class="scroll"><table class="stack"><thead><tr><th>Player</th><th${ti('Influence not yet spent this phase. Votes spent in round 1 are gone in round 2.')}>Votes left</th><th${ti('Which package this player’s model prefers, and by how many VP-equivalents. Helpful for playing human seats honestly.')}>Model</th><th>Vote</th><th${ti('How many votes to cast. You may cast fewer than you have, to save some for round 2.')}>Count</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="tot"><span class="f">FOR ${F}</span><span class="a">AGAINST ${A}</span></div><div class="row"><button data-a="fillH"${ti('Set every human seat’s vote to what its player model would do. Handy for solo testing.')}>Fill human votes from their models</button><button class="pri" data-a="resolve"${ti('Total the votes. Ties go to the Speaker. The winning package then resolves.')}>Resolve the vote</button></div><p class="small mute">Bot votes are pre-filled and you can still change them. Round 1 bots keep some influence back for round 2.</p>`}
 function resultPanel(){const L=U.last,st=U.st,r=L.res;const per=st.P.map((p,j)=>`<span class="tag">${esc(p.name)} <b class="${r.tot[j]>0?'pos':r.tot[j]<0?'neg':''}">${fmt(r.tot[j])}</b>${p.vp!==L.before[j]?` · VP ${L.before[j]}→${p.vp}`:''}</span>`).join(' ');
  return `<div class="banner"><h3 style="margin:0 0 4px;font-size:22px;color:var(--${L.W==='F'?'for':'ag'})">${sideName(L.W)} wins, ${L.tally.F}–${L.tally.A}</h3>${r.act?`<b>${esc(r.act.name)}</b> enters play with ${r.act.comps.length} standing law effect${r.act.comps.length>1?'s':''}. Repealing it removes all of them.`:'No standing law effects; nothing enters play as an Act.'}</div>
  <h3>Effects, in resolution order</h3><ol>${U.cs.map(c=>`<li><b>${esc(c.card.n)}</b>${c.o.isE?` → ${esc(tgtLabel(c.o,c.tgt))}`:''}: ${esc(c.o.t)} ${c.fizz?'<span class="tag">no valid target, no effect</span>':''}${c.note?` <span class="tag">${esc(c.note)}</span>`:''}</li>`).join('')}</ol>
  <h3>Estimated value to each player</h3><p class="small mute" style="margin-top:0">VP-equivalents from the player models.</p><div class="row">${per}</div>
  <div class="row" style="margin-top:16px">${U.round===1?'<button class="pri" data-a="round2">Start round 2</button>':'<button class="pri" data-a="endPhase">End Agenda phase</button>'}</div>`}
 function mainHTML(){if(U.stage==='setup')return setupHTML();const st=U.st,a=actor();
- let head=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="font-size:28px">Agenda phase ${U.phaseNo} · Round ${U.round} of 2</h2><button data-a="restart">Back to setup</button></div>`;
+ let head=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="font-size:28px">Agenda phase ${U.phaseNo} · Round ${U.round} of 2</h2><button data-a="restart"${ti('Abandon this game and return to the setup screen.')}>Back to setup</button></div>`;
  if(U.stage==='phaseEnd')return head+`<div class="panel"><h2>Phase complete</h2><p>${st.acts.length} Omnibus Act${st.acts.length===1?'':'s'} in play. The speaker token is with ${esc(nm(st.speaker))}.</p><button class="pri" data-a="nextPhase">Start next Agenda phase</button></div>`;
  let body='';
  if(U.stage==='center'||U.stage==='place')body=isBot(a)?`<p class="mute">${esc(nm(a))} (bot) is choosing a card…</p>`:handPanel(a,U.stage==='center');
@@ -426,14 +520,14 @@ function mainHTML(){if(U.stage==='setup')return setupHTML();const st=U.st,a=acto
 function tsel2(o,i){const cs=O.cands(o.k,U.st);if(!cs.length)return'<span class="small neg">No valid target; no effect.</span>';const val=t=>o.k==='law'?t.id:t;return`<select data-ti="${i}">${cs.map(t=>`<option value="${val(t)}">${esc(tgtLabel(o,t))}</option>`).join('')}</select>`}
 function sideHTML(){if(!U.st)return `<div class="panel"><h2>How a round works</h2><ol class="small"><li>The Speaker puts one card in the central slot. Only it can go either way.</li><li>Clockwise, every other player inserts one card into a FOR or AGAINST pocket. Only the matching half of a pocketed card counts.</li><li>The Speaker reads both packages, then everyone votes.</li><li>The center card plus the winning side's cards resolve together. Their standing law effects become one <b>Omnibus Act</b>.</li></ol></div>`;
  const st=U.st;const pl=st.P.map((p,j)=>`<tr><td>${esc(p.name)}${j===st.speaker?' <span class="tag spk">Speaker</span>':''}</td><td>${p.vp}</td><td>${O.avail(st,j)}</td><td>${U.hands[j]?U.hands[j].length:0}</td></tr>`).join('');
- const acts=st.acts.length?st.acts.map(a=>`<div class="act"><b>${esc(a.name)}</b><div class="small mute">built around ${esc(a.center)}</div><ul>${a.comps.map(c=>`<li>${esc(c.card.n)}${c.o.isE?' → '+esc(tgtLabel(c.o,c.tgt)):''}</li>`).join('')}</ul><button data-a="repeal" data-v="${a.id}">Play Repeal Law</button></div>`).join(''):'<p class="small mute">None yet.</p>';
+ const acts=st.acts.length?st.acts.map(a=>`<div class="act"><b>${esc(a.name)}</b><div class="small mute">built around ${esc(a.center)}</div><ul>${a.comps.map(c=>`<li>${esc(c.card.n)}${c.o.isE?' → '+esc(tgtLabel(c.o,c.tgt)):''}</li>`).join('')}</ul><button data-a="repeal" data-v="${a.id}"${ti('Simulates playing the Repeal Law action card. It discards this entire Act, every effect in it, at once.')}>Play Repeal Law</button></div>`).join(''):'<p class="small mute">None yet.</p>';
  return `<div class="panel"><h3 style="margin-top:0">Players</h3><table><thead><tr><th>Player</th><th>VP</th><th>Votes</th><th>Cards</th></tr></thead><tbody>${pl}</tbody></table>
- <h3>Omnibus Acts in play</h3>${acts}<h3>Log</h3><ol class="log">${U.log.map(l=>`<li>${l}</li>`).join('')}</ol></div>`}
+ <h3>Omnibus Acts in play ${info('Each passed bill’s standing law effects, bundled into one Act. Other one-time effects resolve and are discarded.')}</h3>${acts}<h3>Log</h3><ol class="log">${U.log.map(l=>`<li>${l}</li>`).join('')}</ol></div>`}
 function render(){if(U.tab!=='play')return;$('#main').innerHTML=mainHTML();$('#side').innerHTML=sideHTML()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
- if(a==='tab'){U.tab=v;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));['play','batch','rules'].forEach(id=>$('#'+id).hidden=id!==v);render();return}
+ if(a==='tab'){U.tab=v;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));['intro','play','batch','rules'].forEach(id=>$('#'+id).hidden=id!==v);window.scrollTo(0,0);render();return}
  if(a==='set'){U[b.dataset.k]=b.dataset.k==='n'?Number(v):v;render()}
  else if(a==='seat'){U.seats[v]=U.seats[v]==='H'?'B':'H';render()}
  else if(a==='preset'){U.seats=U.seats.map((_,j)=>v==='all'?'H':v==='none'?'B':(j===0?'H':'B'));render()}
@@ -470,6 +564,7 @@ function runIt(){const cfg={n:U.n,games:Math.max(10,Math.min(5000,Number($('#bG'
  $('#bInfo').textContent=`Running ${cfg.games} games × ${cfg.phases} phases at ${cfg.n} players…`;$('#bOut').innerHTML='';
  O.runBatch(cfg,p=>{$('#bProg').style.width=(p*100).toFixed(0)+'%'},tr=>{$('#bInfo').textContent=`${cfg.games} games × ${cfg.phases} Agenda phases × 2 agendas at ${cfg.n} players. Resolution order: ${cfg.order==='speaker'?'Speaker chooses':'pocket order'}. Seed ${cfg.seed}.`;showBatch(tr,cfg)})}
 function showBatch(tr,cfg){const m=(t,f)=>f(t.S);const per=(a,b)=>b?a/b:0;const pct=x=>(x*100).toFixed(0)+'%',f2=x=>x.toFixed(2),f1=x=>x.toFixed(1);
+ const MT={'Impact per agenda':'Adds up how much each vote helped or hurt every player, in VP-equivalents. Higher means agendas matter more.','Standings swing per agenda':'Difference between the player who gained most and the one who lost most from a single vote. Shows whether agendas reshuffle the race.','Inconsequential agendas':'Share of votes whose result barely changed anyone’s position. This is the complaint the variant is meant to fix.','Effects enacted per agenda':'How many card effects actually resolve from one vote. Standard rules always enact exactly 1.','Standing law effects in play at game end':'Laws still on the table when the game ends. Very high numbers mean rules clutter and a game that is harder to track.','VP moved by agendas per game':'Total victory points gained or lost through agendas over a game.','FOR wins':'How often FOR beats AGAINST. Far from 50% means one side gets systematically stronger.','Ties broken by the Speaker':'Votes that ended level and were decided by the Speaker.','Average winning margin':'How lopsided votes are. Near 100% means most bills pass or fail by a landslide.','Speaker got their preferred outcome':'How often the vote went the Speaker’s way. A measure of Speaker power.','Poison-pill placements':'Cards placed on the side the player then voted against, usually to make that side harder to pass.','Elect placements naming self':'Under the Pork rule: elections where the player named themselves.','Elect placements naming a rival':'Under the Pork rule: elections aimed at another player, usually to hurt them.','Bills with order-sensitive effects':'Winning packages with two or more effects that interact, where resolution order could change the result.','Options per placement decision':'How many distinct moves a player weighs per placement. A rough proxy for thinking time.','Effects that fizzled per agenda':'Elections whose target was gone by the time they resolved, for example an Act that had already been repealed.'};
  const MET=[
  ['Impact per agenda','Sum of every player’s gain or loss, in VP-equivalents',S=>per(S.impact,S.rounds),f2,1],
  ['Standings swing per agenda','Gap between the biggest winner and biggest loser',S=>per(S.spread,S.rounds),f2,1],
@@ -490,8 +585,8 @@ function showBatch(tr,cfg){const m=(t,f)=>f(t.S);const per=(a,b)=>b?a/b:0;const 
  const std=tr[0].S,best=tr[1];const v0=MET[1][2](std),v1=MET[1][2](best.S),i0=MET[2][2](std),i1=MET[2][2](best.S);
  const find=`${best.label.replace('Omnibus · ','Omnibus with the ')} swings standings ${(v1/(v0||1)).toFixed(1)}× as much per agenda as standard rules, and the share of inconsequential agendas goes from ${pct(i0)} to ${pct(i1)}.`;
  const legend=`<div class="legend">${tr.map(t=>`<span><i style="background:${COLS[t.key]}"></i>${esc(t.label)}</span>`).join('')}</div>`;
- const barBlock=([lab,sub,fn,fm])=>{const vals=tr.map(t=>fn(t.S)),mx=Math.max(...vals.filter(x=>!isNaN(x)),1e-9);return`<div class="panel"><h3 style="margin-top:0">${lab}</h3>${sub?`<p class="small mute" style="margin:0 0 6px">${sub}</p>`:''}${tr.map((t,i)=>`<div class="bar" data-tip="${esc(t.label)}: ${fm(vals[i])}"><span class="small">${esc(t.label.replace('Omnibus · ',''))}</span><div class="tr"><div class="t" style="width:${(vals[i]/mx*100).toFixed(1)}%;background:${COLS[t.key]}"></div></div><span class="v">${fm(vals[i])}</span></div>`).join('')}</div>`};
- const table=`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">All measures</h3><div class="scroll"><table><thead><tr><th>Measure</th>${tr.map(t=>`<th>${esc(t.label.replace('Omnibus · ','Omnibus: '))}</th>`).join('')}</tr></thead><tbody>${MET.map(([lab,sub,fn,fm])=>`<tr><td>${lab}${sub?`<div class="small mute">${sub}</div>`:''}</td>${tr.map(t=>{const x=fn(t.S);return`<td>${isNaN(x)?'—':fm(x)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+ const barBlock=([lab,sub,fn,fm])=>{const vals=tr.map(t=>fn(t.S)),mx=Math.max(...vals.filter(x=>!isNaN(x)),1e-9);return`<div class="panel"><h3 style="margin-top:0">${lab} ${MT[lab]?info(MT[lab]):''}</h3>${sub?`<p class="small mute" style="margin:0 0 6px">${sub}</p>`:''}${tr.map((t,i)=>`<div class="bar" data-tip="${esc(t.label)}: ${fm(vals[i])}"><span class="small">${esc(t.label.replace('Omnibus · ',''))}</span><div class="tr"><div class="t" style="width:${(vals[i]/mx*100).toFixed(1)}%;background:${COLS[t.key]}"></div></div><span class="v">${fm(vals[i])}</span></div>`).join('')}</div>`};
+ const table=`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">All measures</h3><div class="scroll"><table><thead><tr><th>Measure</th>${tr.map(t=>`<th>${esc(t.label.replace('Omnibus · ','Omnibus: '))}</th>`).join('')}</tr></thead><tbody>${MET.map(([lab,sub,fn,fm])=>`<tr><td${MT[lab]?ti(MT[lab]):''}>${lab}${sub?`<div class="small mute">${sub}</div>`:''}</td>${tr.map(t=>{const x=fn(t.S);return`<td>${isNaN(x)?'—':fm(x)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`;
  const H=['<0.25','0.25–0.5','0.5–1','1–2','2+'];const hmx=Math.max(...tr.flatMap(t=>t.S.hist.map(h=>h/t.S.rounds)));
  const hist=`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">How much each agenda moved the standings</h3><p class="small mute" style="margin:0">Share of agendas by swing between the biggest winner and loser (VP-equivalents).</p>${legend}<div class="hist">${H.map((_,b)=>`<div>${tr.map(t=>{const x=t.S.hist[b]/t.S.rounds;return`<span style="height:${(x/hmx*100).toFixed(1)}%;background:${COLS[t.key]}" data-tip="${esc(t.label)}, swing ${H[b]}: ${pct(x)}"></span>`}).join('')}</div>`).join('')}</div><div class="hl">${H.map(h=>`<span>${h}</span>`).join('')}</div></div>`;
  const top=Object.entries(best.S.cards).sort((a,b)=>b[1]-a[1]).slice(0,10),tmx=top.length?top[0][1]:1;
@@ -499,8 +594,14 @@ function showBatch(tr,cfg){const m=(t,f)=>f(t.S);const per=(a,b)=>b?a/b:0;const 
  $('#bOut').innerHTML=`<p class="find">${esc(find)}</p><p class="small mute" style="margin:0">Simulated results from bot players with heuristic, made-up valuations. Treat them as directional.</p>${legend}<div class="bars">${MET.slice(0,3).map(barBlock).join('')}</div>${hist}${table}${topH}`}
 
 /* tooltip */
-const tip=$('#tip');document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block';tip.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
-
+const tip=$('#tip');
+function showTip(el){tip.textContent=el.dataset.tip;tip.style.display='block';const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.min(innerWidth-tw-8,Math.max(8,r.left+r.width/2-tw/2))+'px';let y=r.top-th-8;if(y<8)y=r.bottom+8;tip.style.top=y+'px'}
+function hideTip(){tip.style.display='none'}
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(t);else hideTip()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(t);else hideTip()});
+document.addEventListener('click',e=>{const t=e.target.closest('.info');if(t)showTip(t)},true);
+addEventListener('scroll',hideTip,{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
 /* rules */
 $('#rulesBody').innerHTML=`<h2>The Omnibus Act variant</h2>
 <p>The Agenda phase keeps its two rounds. At the start of the phase every player is dealt 2 agenda cards as private information. Each round, every player commits one of them to that round's bill.</p>

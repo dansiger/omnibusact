@@ -19,8 +19,10 @@ An interactive simulator for a Twilight Imperium 4th Edition Agenda-phase varian
 
 Open `index.html` in a browser. There are no build steps or dependencies.
 
+- **How it works:** an illustrated introduction showing the Legislation Board at the table, one round step by step, and a worked example bill.
 - **Play:** a hot-seat board for 3–8 players (default 6). Each seat is human or bot, and player models are optional and editable.
 - **Batch simulation:** bots play many games and compare standard agenda rules against each Omnibus variant.
+- Every option has a tooltip: hover over it, focus it, or tap the ⓘ buttons.
 - **Rules & model:** the full variant rules and how the bots value each card.
 
 ## Notes
